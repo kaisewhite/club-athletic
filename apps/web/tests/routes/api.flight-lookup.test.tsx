@@ -46,4 +46,28 @@ describe("AeroDataBox flight lookup API", () => {
     expect(response.status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ["204 No Content", () => new Response(null, { status: 204 })],
+    ["a JSON null", () => Response.json(null)],
+  ])("returns a useful no-match error when AeroDataBox returns %s", async (_name, providerResponse) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(providerResponse()));
+    const response = await action({ request: request({ flightNumber: "UA9720", departureDate: "2027-02-06" }) });
+    expect(response.status).toBe(404);
+    expect(await response.json()).toMatchObject({ ok: false, error: expect.stringContaining("operating airline’s flight number") });
+  });
+
+  it("uses the operating flight when the dated codeshare lookup resolves to it", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json([{
+      number: "LX 22", airline: { name: "SWISS" }, codeshareStatus: "IsOperator",
+      departure: { airport: { iata: "GVA" }, scheduledTime: { local: "2026-12-02 11:35+01:00" } },
+      arrival: { airport: { iata: "JFK" }, scheduledTime: { local: "2026-12-02 14:35-05:00" } },
+    }])));
+    const response = await action({ request: request({ flightNumber: "UA9720", departureDate: "2026-12-02" }) });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ ok: true, flight: {
+      flightNumber: "LX22", airline: "SWISS", origin: "GVA", destination: "JFK",
+      departureDate: "2026-12-02", departureTime: "11:35", arrivalDate: "2026-12-02", arrivalTime: "14:35",
+    } });
+  });
 });

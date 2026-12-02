@@ -12,10 +12,15 @@ const inputSchema = z.object({
 
 type ProviderFlight = {
   number?: string;
+  codeshareStatus?: string;
   airline?: { name?: string } | string;
   departure?: { airport?: { iata?: string }; scheduledTime?: { local?: string } | string; scheduledTimeLocal?: string };
   arrival?: { airport?: { iata?: string }; scheduledTime?: { local?: string } | string; scheduledTimeLocal?: string };
 };
+
+function noMatchingFlight() {
+  return Response.json({ ok: false, error: "No matching flight was found for that date. Check the date or try the operating airline’s flight number from your booking." }, { status: 404 });
+}
 
 function clientKey(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
@@ -100,17 +105,21 @@ export async function action({ request }: { request: Request }) {
   url.searchParams.set("dateLocalRole", "Departure");
   try {
     const response = await fetch(url, { headers: { "X-RapidAPI-Key": key, "X-RapidAPI-Host": HOST }, signal: AbortSignal.timeout(8_000) });
-    if (response.status === 404) return Response.json({ ok: false, error: "No matching flight was found for that date." }, { status: 404 });
+    if (response.status === 204 || response.status === 404) return noMatchingFlight();
     if (!response.ok) {
       console.error("AeroDataBox lookup failed.", response.status);
       return Response.json({ ok: false, error: "Flight lookup is temporarily unavailable. Try again shortly." }, { status: 502 });
     }
     const payload: unknown = await response.json();
+    if (payload === null) return noMatchingFlight();
     if (!Array.isArray(payload)) return Response.json({ ok: false, error: "Flight lookup returned an unexpected response. Try again shortly." }, { status: 502 });
-    const flights = payload.filter((item): item is ProviderFlight => typeof item === "object" && item !== null)
-      .filter((item) => typeof item.number === "string" && item.number.replaceAll(" ", "").toUpperCase() === flightNumber)
-      .map(toFlight).filter((item): item is NonNullable<typeof item> => item !== null);
-    if (flights.length === 0) return Response.json({ ok: false, error: "No complete flight details were found. Check the flight number and date, then try again." }, { status: 404 });
+    const entries = payload.filter((item): item is ProviderFlight => typeof item === "object" && item !== null);
+    const exact = entries.filter((item) => typeof item.number === "string" && item.number.replaceAll(" ", "").toUpperCase() === flightNumber);
+    // A dated codeshare lookup can identify the flight by its operating number.
+    const matches = entries.length === 1 && entries[0]?.codeshareStatus === "IsOperator" ? entries : exact;
+    const flights = matches.map(toFlight)
+      .filter((flight): flight is NonNullable<typeof flight> => flight !== null && flight.departureDate === parsed.data.departureDate);
+    if (flights.length === 0) return noMatchingFlight();
     if (flights.length > 1) return Response.json({ ok: false, error: "More than one matching flight was found. Check the flight number and date, then try again." }, { status: 409 });
     return Response.json({ ok: true, flight: flights[0] });
   } catch (error) {

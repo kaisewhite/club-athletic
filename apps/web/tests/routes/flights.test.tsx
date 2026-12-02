@@ -283,6 +283,47 @@ describe("Flights route", () => {
     expect(page.querySelector('dialog.flight-lookup-dialog')).toBeNull();
   });
 
+  it("lets a guest save a missing codeshare manually without losing a flight already found", async () => {
+    narrow = true;
+    const inbound = { airline: "United", flightNumber: "UA956", origin: "EWR", destination: "GVA", departureDate: "2027-01-28", departureTime: "17:35", arrivalDate: "2027-01-29", arrivalTime: "07:25" };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ ok: true, flight: inbound }))
+      .mockResolvedValueOnce(Response.json({ ok: false, error: "No matching flight was found." }, { status: 404 }))
+      .mockResolvedValueOnce(Response.json({ ok: true, displayName: "Test Guest", legs: [
+        { direction: "INBOUND", flightId: "inbound-saved" }, { direction: "OUTBOUND", flightId: "outbound-saved" },
+      ] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const page = await mount([guest("Test Guest")]);
+    const input = (label: string) => page.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!;
+    await act(async () => page.querySelector<HTMLButtonElement>('[aria-label="Edit flight details for Test Guest"]')!.click());
+    setInputValue(input("Arriving flight number"), "UA956");
+    setInputValue(input("Arriving flight departure date"), "2027-01-28");
+    setInputValue(input("Departing flight number"), "UA9720");
+    setInputValue(input("Departing flight departure date"), "2027-02-06");
+    await act(async () => page.querySelector<HTMLButtonElement>(".flight-lookup-submit")!.click());
+    expect(page.querySelector('[role="alert"]')?.textContent).toContain("Return flight: No matching flight");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const manual = [...page.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "Enter flight details manually");
+    expect(manual).toBeDefined();
+    await act(async () => manual!.click());
+    expect(input("Arrival flight from").value).toBe("EWR");
+    expect(input("Return flight number for lookup").value).toBe("UA9720");
+    expect(input("Return flight departure date for lookup").value).toBe("2027-02-06");
+    setInputValue(input("Return flight from"), "GVA");
+    setInputValue(input("Return flight to"), "JFK");
+    setInputValue(input("Return departure date and time"), "2027-02-06T11:35");
+    setInputValue(input("Return arrival date and time"), "2027-02-06T14:35");
+    await act(async () => page.querySelector<HTMLButtonElement>('[aria-label="Save flight details for Test Guest"]')!.click());
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock.mock.calls[2]?.[0]).toBe("/api/flight-details");
+    expect(JSON.parse(String(fetchMock.mock.calls[2]?.[1].body)).legs).toEqual([
+      { direction: "INBOUND", expectedFlightId: null, ...inbound },
+      { direction: "OUTBOUND", expectedFlightId: null, airline: null, flightNumber: "UA9720", origin: "GVA", destination: "JFK",
+        departureDate: "2027-02-06", departureTime: "11:35", arrivalDate: "2027-02-06", arrivalTime: "14:35" },
+    ]);
+    expect(page.querySelector('[role="status"]')?.textContent).toBe("Changes saved.");
+  });
+
   it("keeps the lookup dialog open when a save becomes stale", async () => {
     const fetchMock = vi.fn()
       .mockResolvedValueOnce({ ok: true, json: async () => ({ ok: true, flight: { airline: "United", flightNumber: "UA956", origin: "EWR", destination: "GVA", departureDate: "2027-01-28", departureTime: "17:35", arrivalDate: "2027-01-29", arrivalTime: "07:25" } }) })
