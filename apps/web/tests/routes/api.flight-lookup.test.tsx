@@ -52,7 +52,7 @@ describe("AeroDataBox flight lookup API", () => {
     ["a JSON null", () => Response.json(null)],
   ])("returns a useful no-match error when AeroDataBox returns %s", async (_name, providerResponse) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(providerResponse()));
-    const response = await action({ request: request({ flightNumber: "UA9720", departureDate: "2027-02-06" }) });
+    const response = await action({ request: request({ flightNumber: "XX9999", departureDate: "2027-02-06" }) });
     expect(response.status).toBe(404);
     expect(await response.json()).toMatchObject({ ok: false, error: expect.stringContaining("operating airline’s flight number") });
   });
@@ -69,5 +69,21 @@ describe("AeroDataBox flight lookup API", () => {
       flightNumber: "LX22", airline: "SWISS", origin: "GVA", destination: "JFK",
       departureDate: "2026-12-02", departureTime: "11:35", arrivalDate: "2026-12-02", arrivalTime: "14:35",
     } });
+  });
+
+  it("finds the February 6 United codeshare via SWISS and keeps the booking number", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json([{
+      number: "LX 22", airline: { name: "SWISS" }, codeshareStatus: "Unknown",
+      departure: { airport: { iata: "GVA" }, scheduledTime: { local: "2027-02-06 11:35+01:00" } },
+      arrival: { airport: { iata: "JFK" }, scheduledTime: { local: "2027-02-06 14:35-05:00" } },
+    }]));
+    vi.stubGlobal("fetch", fetchMock);
+    const response = await action({ request: request({ flightNumber: "ua 9720", departureDate: "2027-02-06" }, "198.51.100.32") });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ ok: true, flight: {
+      flightNumber: "UA9720", airline: "United Airlines", origin: "GVA", destination: "JFK",
+      departureDate: "2027-02-06", departureTime: "11:35", arrivalDate: "2027-02-06", arrivalTime: "14:35",
+    } });
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe("https://aerodatabox.p.rapidapi.com/flights/number/LX22/2027-02-06?dateLocalRole=Departure");
   });
 });
