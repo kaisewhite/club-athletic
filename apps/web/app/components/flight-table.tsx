@@ -194,7 +194,6 @@ function FlightRowEditor({ guest, initialDraft, onSaved, children }: { guest: Gu
         throw new Error(serverError);
       }
       onSaved(draft, { displayName: result.displayName, legs: result.legs as SavedEdit["legs"] });
-      setMessage("Changes saved.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save these flight changes. Try again.");
     } finally { setBusy(false); }
@@ -227,9 +226,20 @@ function FlightRowEditor({ guest, initialDraft, onSaved, children }: { guest: Gu
   return <>{children(state)}</>;
 }
 
-function GuestCard({ row, manualDraft, onEdit, onCancel, onSaved }: {
-  row: Row<typeof features, GuestFlight>; manualDraft: RowDraft | null; onEdit: () => void; onCancel: () => void; onSaved: (draft: RowDraft, result: SavedEdit) => void;
-}) {
+type EditableGuestRowProps = {
+  row: Row<typeof features, GuestFlight>;
+  manualDraft: RowDraft | null;
+  saved: boolean;
+  onEdit: () => void;
+  onCancel: () => void;
+  onSaved: (draft: RowDraft, result: SavedEdit) => void;
+};
+
+function focusEditButton(button: HTMLButtonElement | null) {
+  button?.focus({ preventScroll: true });
+}
+
+function GuestCard({ row, manualDraft, saved, onEdit, onCancel, onSaved }: EditableGuestRowProps) {
   const cells = row.getAllCells();
   const renderCell = (id: string) => {
     const cell = cells.find((candidate) => candidate.column.id === id);
@@ -240,8 +250,9 @@ function GuestCard({ row, manualDraft, onEdit, onCancel, onSaved }: {
       {editor
         ? <input autoFocus className="flight-inline-name" form={editor.formId} aria-label="Guest name" maxLength={80} placeholder="e.g. Jane Smith" value={editor.draft.displayName} disabled={editor.busy} onChange={(event) => editor.setDisplayName(event.currentTarget.value)} />
         : <h4>{renderCell("guest")}</h4>}
-      {!editor && <button type="button" className="flight-row-edit" aria-label={`Edit flight details for ${row.original.displayName}`} title="Edit flight details" onClick={onEdit}><PencilSimple aria-hidden="true" size={18} weight="regular" /></button>}
+      {!editor && <button ref={saved ? focusEditButton : undefined} type="button" className="flight-row-edit" aria-label={`Edit flight details for ${row.original.displayName}`} title="Edit flight details" onClick={onEdit}><PencilSimple aria-hidden="true" size={18} weight="regular" /></button>}
     </div>
+    {saved && <p className="flight-edit-status" role="status">Flight details saved for {row.original.displayName}.</p>}
     <div className="flight-card-leg"><h5>Arriving</h5>
       {editor ? <FlightFlightFields direction="inbound" editor={editor} /> : row.original.inbound ? <p>{renderCell("inFlight")}</p> : <p className="flight-pending">No flight recorded</p>}
       {editor ? <FlightSchedule leg={row.original.inbound} inbound edit={editor} /> : row.original.inbound && renderCell("arrival")}
@@ -257,9 +268,7 @@ function GuestCard({ row, manualDraft, onEdit, onCancel, onSaved }: {
     : content();
 }
 
-function DesktopGuestRow({ row, manualDraft, onEdit, onCancel, onSaved }: {
-  row: Row<typeof features, GuestFlight>; manualDraft: RowDraft | null; onEdit: () => void; onCancel: () => void; onSaved: (draft: RowDraft, result: SavedEdit) => void;
-}) {
+function DesktopGuestRow({ row, manualDraft, saved, onEdit, onCancel, onSaved }: EditableGuestRowProps) {
   const render = (editor?: FlightRowEditorState) => <tr className={editor ? "flight-row-is-editing" : undefined}>
     {row.getAllCells().map((cell) => {
       const id = cell.column.id;
@@ -267,10 +276,11 @@ function DesktopGuestRow({ row, manualDraft, onEdit, onCancel, onSaved }: {
         {editor
           ? <input autoFocus className="flight-inline-name" form={editor.formId} aria-label="Guest name" maxLength={80} placeholder="e.g. Jane Smith" value={editor.draft.displayName} disabled={editor.busy} onChange={(event) => editor.setDisplayName(event.currentTarget.value)} />
           : flexRender(cell.column.columnDef.cell, cell.getContext())}
+        {saved && <p className="flight-edit-status" role="status">Flight details saved for {row.original.displayName}.</p>}
       </th>;
       if (id === "actions") return <td key={cell.id}>{editor
         ? <FlightEditActions guest={row.original} editor={editor} onCancel={onCancel} />
-        : <button type="button" className="flight-row-edit" aria-label={`Edit flight details for ${row.original.displayName}`} title="Edit flight details" onClick={onEdit}>
+        : <button ref={saved ? focusEditButton : undefined} type="button" className="flight-row-edit" aria-label={`Edit flight details for ${row.original.displayName}`} title="Edit flight details" onClick={onEdit}>
           <PencilSimple aria-hidden="true" size={18} weight="regular" />
         </button>}</td>;
       if (id === "inFlight" || id === "outFlight") return <td key={cell.id}>{editor
@@ -287,7 +297,7 @@ function DesktopGuestRow({ row, manualDraft, onEdit, onCancel, onSaved }: {
 
 type LookupLegInput = { flightNumber: string; departureDate: string };
 
-function FlightLookupDialog({ guest, onClose, onManual, onSaved }: { guest: GuestFlight; onClose: () => void; onManual: (draft: RowDraft) => void; onSaved: (draft: RowDraft, result: SavedEdit) => void }) {
+function FlightLookupDialog({ guest, mobile, onClose, onManual, onSaved }: { guest: GuestFlight; mobile: boolean; onClose: () => void; onManual: (draft: RowDraft) => void; onSaved: (draft: RowDraft, result: SavedEdit) => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pairedInput = (leg: Leg | null): LookupLegInput => {
     const flightNumber = leg?.flightNumber?.trim() ?? "";
@@ -301,8 +311,6 @@ function FlightLookupDialog({ guest, onClose, onManual, onSaved }: { guest: Gues
   const [busy, setBusy] = useState<"finding" | "saving" | null>(null);
   const [error, setError] = useState("");
   const [recoveryDraft, setRecoveryDraft] = useState<RowDraft | null>(null);
-  const [savedConfirmation, setSavedConfirmation] = useState(false);
-  const doneButtonRef = useRef<HTMLButtonElement>(null);
   const dialogId = `flight-lookup-${useId().replaceAll(":", "")}`;
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -310,8 +318,32 @@ function FlightLookupDialog({ guest, onClose, onManual, onSaved }: { guest: Gues
     return () => { if (dialog?.open) dialog.close(); };
   }, []);
   useEffect(() => {
-    if (savedConfirmation) doneButtonRef.current?.focus();
-  }, [savedConfirmation]);
+    const dialog = dialogRef.current;
+    const viewport = window.visualViewport;
+    if (!mobile || !dialog || !viewport) return;
+
+    // The iOS keyboard can resize the visual viewport without resizing the layout viewport.
+    const resetViewport = () => {
+      dialog.style.removeProperty("--flight-viewport-top");
+      dialog.style.removeProperty("--flight-viewport-height");
+    };
+    const fitViewport = () => {
+      if (viewport.scale !== 1) {
+        resetViewport();
+        return;
+      }
+      dialog.style.setProperty("--flight-viewport-top", `${Math.max(0, viewport.offsetTop)}px`);
+      dialog.style.setProperty("--flight-viewport-height", `${viewport.height}px`);
+    };
+    fitViewport();
+    viewport.addEventListener("resize", fitViewport);
+    viewport.addEventListener("scroll", fitViewport);
+    return () => {
+      viewport.removeEventListener("resize", fitViewport);
+      viewport.removeEventListener("scroll", fitViewport);
+      resetViewport();
+    };
+  }, [mobile]);
 
   function updateInput(direction: "inbound" | "outbound", field: keyof LookupLegInput, value: string) {
     setInputs((current) => ({ ...current, [direction]: { ...current[direction], [field]: value } }));
@@ -371,8 +403,8 @@ function FlightLookupDialog({ guest, onClose, onManual, onSaved }: { guest: Gues
         const message = typeof saved === "object" && saved !== null && "error" in saved && typeof saved.error === "string" ? saved.error : "Could not save these flight details. Try again.";
         throw new Error(message);
       }
+      dialogRef.current?.close();
       onSaved(draft, { displayName: saved.displayName, legs: saved.legs as SavedEdit["legs"] });
-      setSavedConfirmation(true);
     } catch (caught) {
       setRecoveryDraft(draft);
       setError(caught instanceof Error ? caught.message : "Could not find and save these flight details. Try again.");
@@ -382,19 +414,15 @@ function FlightLookupDialog({ guest, onClose, onManual, onSaved }: { guest: Gues
 
   const field = (direction: "inbound" | "outbound", label: string) => <fieldset className="flight-lookup-direction">
     <legend>{label}</legend>
-    <label className="flight-inline-field"><span>Flight number</span><input autoFocus={direction === "inbound"} type="text" maxLength={20} placeholder="e.g. UA956" value={inputs[direction].flightNumber} disabled={busy !== null}
+    <label className="flight-inline-field"><span>Flight number</span><input autoFocus={!mobile && direction === "inbound"} type="text" maxLength={20} placeholder="e.g. UA956" value={inputs[direction].flightNumber} disabled={busy !== null}
       aria-label={`${label} flight number`} autoCapitalize="characters" onChange={(event) => updateInput(direction, "flightNumber", event.currentTarget.value)} /></label>
     <label className="flight-inline-field"><span>Departure date</span><input type="date" value={inputs[direction].departureDate} disabled={busy !== null}
       aria-label={`${label} flight departure date`} onChange={(event) => updateInput(direction, "departureDate", event.currentTarget.value)} /></label>
   </fieldset>;
 
   return <dialog ref={dialogRef} className="flight-lookup-dialog" aria-labelledby={`${dialogId}-title`} onCancel={(event) => { event.preventDefault(); if (busy === null) onClose(); }}>
-      <header><div><p className="flight-dialog-kicker">Group flights · {guest.displayName}</p><h4 id={`${dialogId}-title`}>{savedConfirmation ? "Flight details saved" : "Add flight details"}</h4></div>
-        <button type="button" className="flight-dialog-close" aria-label="Close flight lookup" onClick={onClose} disabled={busy !== null}><X aria-hidden="true" size={18} /></button></header>
-      {savedConfirmation ? <div className="flight-lookup-saved">
-        <p role="status" aria-live="polite">Flight details saved for {guest.displayName}.</p>
-        <button ref={doneButtonRef} type="button" className="flight-lookup-submit" onClick={onClose}>Done</button>
-      </div> : <>
+      <header><div><p className="flight-dialog-kicker">Group flights · {guest.displayName}</p><h4 id={`${dialogId}-title`}>Add flight details</h4></div>
+        <button autoFocus={mobile} type="button" className="flight-dialog-close" aria-label="Close flight lookup" onClick={onClose} disabled={busy !== null}><X aria-hidden="true" size={18} /></button></header>
       <p className="flight-dialog-intro">Enter each flight number and its departure date. We’ll find the route and times, then save them to the table.</p>
       <form onSubmit={(event) => { void submit(event); }}>
         {field("inbound", "Arriving")}
@@ -405,7 +433,6 @@ function FlightLookupDialog({ guest, onClose, onManual, onSaved }: { guest: Gues
         </button>
         <button type="button" className="flight-lookup-manual" disabled={busy !== null} onClick={() => onManual(recoveryDraft ?? draftFromInputs())}>Enter flight details manually</button>
       </form>
-      </>}
   </dialog>;
 }
 
@@ -413,10 +440,15 @@ export function GroupFlightTable({ flights }: { flights: FlightTable }) {
   const mobile = useSyncExternalStore(subscribeMobile, mobileSnapshot, serverSnapshot);
   const [data, setData] = useState(flights);
   const [editing, setEditing] = useState<{ guestId: string; manualDraft: RowDraft | null } | null>(null);
+  const [savedGuestId, setSavedGuestId] = useState<string | null>(null);
   const lookupGuest = editing && !editing.manualDraft ? data.find((row) => row.id === editing.guestId) : undefined;
   // useTable's default subscription re-renders both renderers when sorting changes.
   const table = useTable({ features, data, columns, getRowId: (guest) => guest.id });
   const rows = table.getRowModel().rows;
+  const editRow = (guestId: string) => {
+    setSavedGuestId(null);
+    setEditing({ guestId, manualDraft: null });
+  };
   const saveRow = (guest: GuestFlight, draft: RowDraft, result: SavedEdit) => {
     const legs = new Map(result.legs.map((leg) => [leg.direction, leg.flightId]));
     setData((current) => current.map((row) => {
@@ -440,24 +472,26 @@ export function GroupFlightTable({ flights }: { flights: FlightTable }) {
       }
       return next;
     }));
+    setEditing((current) => current?.guestId === guest.id ? null : current);
+    setSavedGuestId(guest.id);
   };
   return <section className="group-flights" aria-labelledby="group-flights-heading">
     <style>{styles}</style>
     <h3 id="group-flights-heading">Group Flights</h3>
-    {!flights.some((guest) => guest.inbound || guest.outbound) && <p className="flight-help">No flights recorded yet. Everyone is listed below.</p>}
+    {!data.some((guest) => guest.inbound || guest.outbound) && <p className="flight-help">No flights recorded yet. Everyone is listed below.</p>}
     {mobile ? <>
-      <ul className="flight-cards" aria-label="Group Flights">{rows.map((row) => <GuestCard key={row.id} row={row} manualDraft={editing?.guestId === row.id ? editing.manualDraft : null}
-        onEdit={() => setEditing({ guestId: row.id, manualDraft: null })} onCancel={() => setEditing(null)} onSaved={(draft, result) => saveRow(row.original, draft, result)} />)}</ul>
+      <ul className="flight-cards" aria-label="Group Flights">{rows.map((row) => <GuestCard key={row.id} row={row} saved={savedGuestId === row.id} manualDraft={editing?.guestId === row.id ? editing.manualDraft : null}
+        onEdit={() => editRow(row.id)} onCancel={() => setEditing(null)} onSaved={(draft, result) => saveRow(row.original, draft, result)} />)}</ul>
     </> : <div className="flight-table-frame"><table className="flight-table" aria-label="Group Flights">
       <colgroup><col /><col /><col /><col /><col /><col /></colgroup>
       <thead>{table.getHeaderGroups().map((group) => <tr key={group.id}>{group.headers.map((header) => <th key={header.id} colSpan={header.colSpan}
         scope={header.column.columns.length ? "colgroup" : "col"}>
         {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
       </th>)}</tr>)}</thead>
-      <tbody>{rows.map((row) => <DesktopGuestRow key={row.id} row={row} manualDraft={editing?.guestId === row.id ? editing.manualDraft : null}
-        onEdit={() => setEditing({ guestId: row.id, manualDraft: null })} onCancel={() => setEditing(null)} onSaved={(draft, result) => saveRow(row.original, draft, result)} />)}</tbody>
+      <tbody>{rows.map((row) => <DesktopGuestRow key={row.id} row={row} saved={savedGuestId === row.id} manualDraft={editing?.guestId === row.id ? editing.manualDraft : null}
+        onEdit={() => editRow(row.id)} onCancel={() => setEditing(null)} onSaved={(draft, result) => saveRow(row.original, draft, result)} />)}</tbody>
     </table></div>}
-    {lookupGuest && <FlightLookupDialog guest={lookupGuest} onClose={() => setEditing(null)}
+    {lookupGuest && <FlightLookupDialog guest={lookupGuest} mobile={mobile} onClose={() => setEditing(null)}
       onManual={(manualDraft) => setEditing({ guestId: lookupGuest.id, manualDraft })}
       onSaved={(draft, result) => saveRow(lookupGuest, draft, result)} />}
   </section>;
@@ -535,20 +569,38 @@ const styles = `
 .flight-lookup-submit { min-height: 48px; margin-top: 2px; padding: 10px 16px; border: 1px solid var(--text); border-radius: 0; background: var(--text); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer; }
 .flight-lookup-manual { min-height: 44px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
 .flight-lookup-submit:disabled, .flight-lookup-manual:disabled, .flight-dialog-close:disabled { opacity: .6; cursor: wait; }
-.flight-lookup-saved { display: grid; gap: 16px; margin-top: 16px; }
-.flight-lookup-saved p { margin: 0; color: var(--text); font-size: 15px; line-height: 1.5; }
 .flight-lookup-dialog :is(input, button):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* The sub-860px card layout remains the same content and ordering as the table. */
 @media (max-width: 859px) {
   .flight-guest-card > .flight-inline-actions { margin-top: 12px; }
   .flight-guest-card h4 a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
   .flight-lookup-button:active, .flight-guest-card a:active { color: var(--brand-dim); }
-  .flight-lookup-dialog { width: calc(100% - 32px); max-height: calc(100dvh - 32px); padding: 18px; }
+  .flight-lookup-dialog {
+    --flight-dialog-top: max(16px, env(safe-area-inset-top));
+    --flight-dialog-bottom: max(16px, env(safe-area-inset-bottom));
+    --flight-dialog-height: var(--flight-viewport-height, 100dvh);
+    top: calc(var(--flight-viewport-top, 0px) + (var(--flight-dialog-height) + var(--flight-dialog-top) - var(--flight-dialog-bottom)) / 2);
+    bottom: auto;
+    left: max(16px, env(safe-area-inset-left));
+    right: max(16px, env(safe-area-inset-right));
+    width: auto;
+    max-width: 520px;
+    max-height: calc(var(--flight-dialog-height) - var(--flight-dialog-top) - var(--flight-dialog-bottom));
+    margin-block: 0;
+    padding: 18px;
+    transform: translateY(-50%);
+    overscroll-behavior-y: contain;
+  }
+  .flight-lookup-direction input { font-size: 16px; }
+  .flight-lookup-direction input[type="date"] { width: auto; justify-self: stretch; }
   .flight-card-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .flight-card-head h4 { flex: 1; min-width: 0; margin: 0; }
   .flight-card-head > .flight-inline-name { flex: 1; }
   .flight-card-head > .flight-row-edit { flex: none; }
   .flight-cards, .flight-guest-card { -webkit-tap-highlight-color: transparent; }
+}
+@media (max-width: 420px) {
+  .flight-lookup-direction { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 860px) and (max-width: 1099px) {
   .flight-schedule > div { grid-template-columns: 1fr; gap: 2px; }

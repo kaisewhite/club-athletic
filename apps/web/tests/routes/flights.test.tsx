@@ -276,11 +276,9 @@ describe("Flights route", () => {
     expect(payload).not.toHaveProperty("terminal");
     expect(payload).not.toHaveProperty("notes");
     expect(payload).not.toHaveProperty("rawExtraction");
-    expect(page.querySelector('dialog.flight-lookup-dialog')).not.toBeNull();
-    expect(page.querySelector('[role="status"]')?.textContent).toBe("Flight details saved for Another Guest.");
-    expect(page.textContent).toContain("EWR to GVA");
-    await act(async () => page.querySelector<HTMLButtonElement>(".flight-lookup-saved button")!.click());
     expect(page.querySelector('dialog.flight-lookup-dialog')).toBeNull();
+    expect(page.querySelector('[role="status"]')?.textContent).toBe("Flight details saved for Another Guest.");
+    expect(page.querySelector("tbody tr:last-child .flight-route")?.textContent).toBe("EWR to GVA");
   });
 
   it("lets a guest save a missing codeshare manually without losing a flight already found", async () => {
@@ -321,7 +319,10 @@ describe("Flights route", () => {
       { direction: "OUTBOUND", expectedFlightId: null, airline: null, flightNumber: "UA9720", origin: "GVA", destination: "JFK",
         departureDate: "2027-02-06", departureTime: "11:35", arrivalDate: "2027-02-06", arrivalTime: "14:35" },
     ]);
-    expect(page.querySelector('[role="status"]')?.textContent).toBe("Changes saved.");
+    expect(page.querySelector(".flight-row-is-editing")).toBeNull();
+    const card = page.querySelector(".flight-guest-card");
+    expect(card?.querySelector('[role="status"]')?.textContent).toBe("Flight details saved for Test Guest.");
+    expect([...card!.querySelectorAll(".flight-route")].map((route) => route.textContent)).toEqual(["EWR to GVA", "GVA to JFK"]);
   });
 
   it("keeps the lookup dialog open when a save becomes stale", async () => {

@@ -78,6 +78,44 @@ for (const width of [320, 375, 390, 412, 768, 820, 859]) {
   });
 }
 
+for (const width of [320, 390]) {
+  test(`flight lookup fits a short mobile viewport at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 580 });
+    await openFrozen(page, "/flights");
+    await page.getByRole("button", { name: /Edit flight details for/ }).first().click();
+
+    const dialog = page.getByRole("dialog", { name: "Add flight details" });
+    await expect(dialog.getByRole("button", { name: "Close flight lookup" })).toBeFocused();
+    const number = dialog.getByRole("textbox", { name: "Arriving flight number" });
+    await expect(number).toHaveCSS("font-size", "16px");
+    await number.fill("UA956");
+    await dialog.getByLabel("Arriving flight departure date").fill("2027-01-28");
+
+    // Simulate the iOS keyboard shrinking and shifting only the visual viewport.
+    await page.evaluate(() => {
+      const viewport = window.visualViewport!;
+      Object.defineProperties(viewport, {
+        height: { value: 320 },
+        offsetTop: { value: 60 },
+      });
+      viewport.dispatchEvent(new Event("resize"));
+    });
+
+    const box = (await dialog.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(76);
+    expect(box.y + box.height).toBeLessThanOrEqual(364);
+    expect(box.x).toBeGreaterThanOrEqual(16);
+    expect(box.x + box.width).toBeLessThanOrEqual(width - 16);
+    expect(await dialog.locator("fieldset").evaluateAll((fieldsets) => fieldsets.every((fieldset) => {
+      const [number, date] = Array.from(fieldset.querySelectorAll("input"), (input) => input.getBoundingClientRect());
+      return number && date && number.left === date.left && Math.abs(number.right - date.right) < 1 &&
+        date.right <= fieldset.getBoundingClientRect().right;
+    }))).toBe(true);
+    await dialog.getByRole("button", { name: "Find and save flights" }).scrollIntoViewIfNeeded();
+    await expect(dialog.getByRole("button", { name: "Find and save flights" })).toBeInViewport();
+  });
+}
+
 for (const [width, height] of [[320, 568], [375, 812], [390, 844], [412, 915], [768, 1024], [820, 1180]] as const) {
   test.describe(`bedroom map mobile detail rows at ${width}px`, () => {
     test.use({ viewport: { width, height } });
