@@ -20,6 +20,21 @@ afterEach(() => {
 });
 
 describe("AeroDataBox flight lookup API", () => {
+  it.each([
+    { input: "SWISS LX 64", lookup: "LX64", saved: "LX64", day: "2027-02-06", from: "ZRH", to: "MIA", departure: "12:50", arrival: "17:30" },
+    { input: "LX3565", lookup: "OS155", saved: "LX3565", day: "2027-01-29", from: "VIE", to: "GVA", departure: "17:35", arrival: "19:10" },
+  ])("finds the booked segment for $input", async ({ input, lookup, saved, day, from, to, departure, arrival }) => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json([{
+      number: lookup, airline: { name: "SWISS" },
+      departure: { airport: { iata: from }, scheduledTime: { local: `${day} ${departure}+01:00` } },
+      arrival: { airport: { iata: to }, scheduledTime: { local: `${day} ${arrival}+01:00` } },
+    }]));
+    vi.stubGlobal("fetch", fetchMock);
+    const response = await action({ request: request({ flightNumber: input, departureDate: day }, "198.51.100.41") });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ ok: true, flight: { flightNumber: saved, origin: from, destination: to } });
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain(`/flights/number/${lookup}/${day}`);
+  });
   it("looks up by flight number and departure date and returns the editable local details", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify([{
       number: "UA 956", airline: { name: "United Airlines" },
@@ -45,6 +60,23 @@ describe("AeroDataBox flight lookup API", () => {
     const response = await action({ request: request({ flightNumber: "UA956", departureDate: "2027-02-31" }) });
     expect(response.status).toBe(400);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("asks for one segment if a connection is pasted as multiple flight numbers", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const response = await action({ request: request({ flightNumber: "LX2805 / LX64", departureDate: "2027-02-06" }) });
+    expect(response.status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("does not choose between distinct same-number flights on the same date", async () => {
+    const departure = { airport: { iata: "LHR" }, scheduledTime: { local: "2027-02-06 12:00+00:00" } };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(["JFK", "BOS"].map((iata) => ({
+      number: "BA 101", departure, arrival: { airport: { iata }, scheduledTime: { local: "2027-02-06 15:00-05:00" } },
+    })))));
+    const response = await action({ request: request({ flightNumber: "BA101", departureDate: "2027-02-06" }, "198.51.100.42") });
+    expect(response.status).toBe(409);
   });
 
   it.each([

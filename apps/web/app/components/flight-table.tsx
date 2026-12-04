@@ -65,16 +65,23 @@ function FlightSchedule({ leg, inbound = false, edit }: { leg: Leg | null; inbou
     const value = draft?.[dateKey] && draft[timeKey] ? `${draft[dateKey]}T${draft[timeKey]}` : "";
     const timeName = inbound ? (label === "Departure" ? "departure" : "landing") : label.toLowerCase();
     return <input className="flight-inline-datetime" form={edit?.formId} type="datetime-local" aria-label={`${directionLabel} ${timeName} date and time`}
-      value={value} disabled={edit?.busy} onChange={(event) => {
+      value={value} disabled={edit?.busy || edit?.lookupBusy !== null} onChange={(event) => {
         const [date = "", time = ""] = event.currentTarget.value.split("T");
         edit?.setLegField(direction, dateKey, date);
         edit?.setLegField(direction, timeKey, time);
       }} />;
   };
-  return <dl className="flight-schedule">
-    <div><dt>{inbound ? "Departs" : "Departs GVA"}</dt><dd>{edit ? dateTimeField("departureDate", "departureTime", "Departure") : <FlightTime local={leg?.departureLocal} />}</dd></div>
-    <div><dt>{inbound ? "Lands GVA" : "Arrives"}</dt><dd>{edit ? dateTimeField("arrivalDate", "arrivalTime", "Arrival") : <FlightTime local={leg?.arrivalLocal} />}</dd></div>
-  </dl>;
+  const origin = edit ? draft?.origin : leg?.origin;
+  const destination = edit ? draft?.destination : leg?.destination;
+  return <>
+    <dl className="flight-schedule">
+      <div><dt>{!inbound && origin ? `Departs ${origin.toUpperCase()}` : "Departs"}</dt><dd>{edit ? dateTimeField("departureDate", "departureTime", "Departure") : <FlightTime local={leg?.departureLocal} />}</dd></div>
+      <div><dt>{inbound && destination ? `Lands ${destination.toUpperCase()}` : "Arrives"}</dt><dd>{edit ? dateTimeField("arrivalDate", "arrivalTime", "Arrival") : <FlightTime local={leg?.arrivalLocal} />}</dd></div>
+    </dl>
+    {edit && <button type="submit" form={edit.formId} value={direction} className="flight-leg-save"
+      disabled={edit.busy || edit.lookupBusy !== null}>Save {inbound ? "arrival" : "return"} flight</button>}
+    {edit?.feedbackDirection === direction && <FlightEditFeedback editor={edit} />}
+  </>;
 }
 
 type DraftLeg = {
@@ -87,7 +94,10 @@ type DraftLeg = {
   arrivalDate: string;
   arrivalTime: string;
 };
+const directions = ["inbound", "outbound"] as const;
+type LegDirection = typeof directions[number];
 type RowDraft = { displayName: string; inbound: DraftLeg; outbound: DraftLeg };
+type OnSaved = (draft: RowDraft, result: SavedEdit, keepEditing?: boolean) => void;
 type SavedEdit = { displayName: string; legs: { direction: "INBOUND" | "OUTBOUND"; flightId: string }[] };
 type FlightRowEditorState = {
   draft: RowDraft;
@@ -95,6 +105,7 @@ type FlightRowEditorState = {
   busy: boolean;
   error: string;
   message: string;
+  feedbackDirection?: LegDirection;
   lookupBusy: "inbound" | "outbound" | null;
   lookup: (direction: "inbound" | "outbound") => void;
   submit: (event: FormEvent<HTMLFormElement>) => void;
@@ -115,6 +126,16 @@ function legSignature(value: DraftLeg) {
   return JSON.stringify({ ...value, airline: value.airline.trim(), flightNumber: value.flightNumber.trim(), origin: value.origin.trim().toUpperCase(), destination: value.destination.trim().toUpperCase() });
 }
 
+function submittedDirection(event: FormEvent<HTMLFormElement>) {
+  const value = (event.nativeEvent as SubmitEvent).submitter?.getAttribute("value");
+  return directions.find((direction) => direction === value);
+}
+
+function legChanged(guest: GuestFlight, key: LegDirection, value: DraftLeg) {
+  const existing = guest[key];
+  return existing ? legSignature(value) !== legSignature(draftLeg(existing)) : hasDraftValue(value);
+}
+
 function FlightFlightFields({ direction, editor }: { direction: "inbound" | "outbound"; editor: FlightRowEditorState }) {
   const directionLabel = direction === "inbound" ? "Arrival" : "Return";
   const fields: { key: "origin" | "destination" | "airline" | "flightNumber"; label: string; placeholder: string; maxLength: number }[] = [
@@ -133,57 +154,70 @@ function FlightFlightFields({ direction, editor }: { direction: "inbound" | "out
       aria-label={`Find ${directionLabel.toLowerCase()} flight details`}><MagnifyingGlass aria-hidden="true" size={16} />{editor.lookupBusy === direction ? "Looking up…" : "Find flight"}</button>
   </div>
   <div className="flight-inline-fields">{fields.filter(({ key }) => key !== "flightNumber").map(({ key, label, placeholder, maxLength }) => <label className="flight-inline-field" key={key}>
-    <span>{label}</span><input form={editor.formId} type="text" maxLength={maxLength} placeholder={placeholder} value={editor.draft[direction][key]} disabled={editor.busy}
+    <span>{label}</span><input form={editor.formId} type="text" maxLength={maxLength} placeholder={placeholder} value={editor.draft[direction][key]} disabled={editor.busy || editor.lookupBusy !== null}
       aria-label={`${directionLabel} flight ${label.toLowerCase()}`} autoCapitalize={key === "origin" || key === "destination" ? "characters" : undefined}
       onChange={(event) => editor.setLegField(direction, key, event.currentTarget.value)} />
   </label>)}</div></>;
 }
 
+function FlightEditFeedback({ editor }: { editor: FlightRowEditorState }) {
+  return <>
+    {editor.error && <p className="flight-edit-error" role="alert">{editor.error}</p>}
+    {editor.message && <p className="flight-edit-status" role="status">{editor.message}</p>}
+  </>;
+}
+
 function FlightEditActions({ guest, editor, onCancel }: { guest: GuestFlight; editor: FlightRowEditorState; onCancel: () => void }) {
   return <form id={editor.formId} className="flight-inline-actions" onSubmit={editor.submit}>
     <div className="flight-inline-action-buttons">
-      <button type="submit" className="flight-edit-save" aria-label={`Save flight details for ${guest.displayName}`} title="Save changes" disabled={editor.busy}>
-        <Check aria-hidden="true" size={18} weight="bold" />
+      <button type="submit" className="flight-edit-save" aria-label={`Save flight details for ${guest.displayName}`} disabled={editor.busy || editor.lookupBusy !== null}>
+        <Check aria-hidden="true" size={18} weight="bold" /> Save all changes
       </button>
       <button type="button" className="flight-edit-cancel" aria-label={`Cancel editing ${guest.displayName}`} title="Cancel editing" onClick={onCancel} disabled={editor.busy}>
         <X aria-hidden="true" size={18} />
       </button>
     </div>
-    {editor.error && <p className="flight-edit-error" role="alert">{editor.error}</p>}
-    {editor.message && <p className="flight-edit-status" role="status" aria-live="polite">{editor.message}</p>}
+    {!editor.feedbackDirection && <FlightEditFeedback editor={editor} />}
   </form>;
 }
 
-function FlightRowEditor({ guest, initialDraft, onSaved, children }: { guest: GuestFlight; initialDraft: RowDraft; onSaved: (draft: RowDraft, result: SavedEdit) => void; children: (editor: FlightRowEditorState) => ReactNode }) {
+function FlightRowEditor({ guest, initialDraft, onSaved, children }: { guest: GuestFlight; initialDraft: RowDraft; onSaved: OnSaved; children: (editor: FlightRowEditorState) => ReactNode }) {
   const [draft, setDraft] = useState(initialDraft);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [feedbackDirection, setFeedbackDirection] = useState<LegDirection>();
   const [lookupBusy, setLookupBusy] = useState<"inbound" | "outbound" | null>(null);
   const formId = `flight-edit-${useId().replaceAll(":", "")}`;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy || lookupBusy !== null) return;
+    const selected = submittedDirection(event);
+    const requested = selected ? [selected] : directions;
+    setFeedbackDirection(selected);
     setError(""); setMessage("");
     const changes: Array<{ direction: "INBOUND" | "OUTBOUND"; expectedFlightId: string | null } & DraftLeg> = [];
-    for (const direction of ["INBOUND", "OUTBOUND"] as const) {
-      const key = direction === "INBOUND" ? "inbound" : "outbound";
+    for (const key of requested) {
+      const direction = key === "inbound" ? "INBOUND" : "OUTBOUND";
       const current = guest[key];
       const value = draft[key];
-      if (current && legSignature(value) === legSignature(draftLeg(current))) continue;
-      if (!current && !hasDraftValue(value)) continue;
+      if (!legChanged(guest, key, value)) continue;
       if (![value.origin, value.destination, value.departureDate, value.departureTime, value.arrivalDate, value.arrivalTime].every((field) => field.trim())) {
-        setError(`${direction === "INBOUND" ? "Arrival" : "Return"} flight needs both airports and departure/arrival date and time.`);
+        setError(`${direction === "INBOUND" ? "Arrival" : "Return"} flight needs both airport codes and both local dates and times.`);
         return;
       }
       changes.push({ direction, expectedFlightId: current?.id ?? null, ...value });
     }
-    if (draft.displayName.trim() === guest.displayName && changes.length === 0) { setMessage("No changes to save."); return; }
+    const displayName = selected ? undefined : draft.displayName.trim();
+    if ((!displayName || displayName === guest.displayName) && changes.length === 0) { setMessage("No changes to save."); return; }
+    const keepEditing = Boolean(selected && (draft.displayName.trim() !== guest.displayName ||
+      directions.some((key) => key !== selected && legChanged(guest, key, draft[key]))));
     setBusy(true);
     try {
       const response = await fetch("/api/flight-details", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ guestId: guest.id, displayName: draft.displayName, legs: changes.map((leg) => ({
+        body: JSON.stringify({ guestId: guest.id, displayName, legs: changes.map((leg) => ({
           ...leg, airline: leg.airline.trim() || null, flightNumber: leg.flightNumber.trim() || null,
           origin: leg.origin.trim().toUpperCase(), destination: leg.destination.trim().toUpperCase(),
         })) }),
@@ -193,13 +227,15 @@ function FlightRowEditor({ guest, initialDraft, onSaved, children }: { guest: Gu
         const serverError = typeof result === "object" && result !== null && "error" in result && typeof result.error === "string" ? result.error : "Could not save these flight changes. Try again.";
         throw new Error(serverError);
       }
-      onSaved(draft, { displayName: result.displayName, legs: result.legs as SavedEdit["legs"] });
+      onSaved(draft, { displayName: result.displayName, legs: result.legs as SavedEdit["legs"] }, keepEditing);
+      if (keepEditing) setMessage(selected === "inbound" ? "Arrival flight saved." : "Return flight saved.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not save these flight changes. Try again.");
     } finally { setBusy(false); }
   }
 
   async function lookup(direction: "inbound" | "outbound") {
+    setFeedbackDirection(direction);
     setError(""); setMessage(""); setLookupBusy(direction);
     const leg = draft[direction];
     try {
@@ -210,7 +246,7 @@ function FlightRowEditor({ guest, initialDraft, onSaved, children }: { guest: Gu
         throw new Error(serverError);
       }
       const found = result.flight as Partial<DraftLeg>;
-      if (![found.airline, found.flightNumber, found.origin, found.destination, found.departureDate, found.departureTime, found.arrivalDate, found.arrivalTime].every((value) => typeof value === "string" && value.length > 0)) throw new Error("The flight lookup returned incomplete details. Enter them manually.");
+      if (![found.flightNumber, found.origin, found.destination, found.departureDate, found.departureTime, found.arrivalDate, found.arrivalTime].every((value) => typeof value === "string" && value.length > 0)) throw new Error("The flight lookup returned incomplete details. Enter them manually.");
       setDraft((current) => ({ ...current, [direction]: { ...current[direction], ...found } as DraftLeg }));
       setMessage("Flight details found. Review them, then save.");
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Could not find this flight. Try again."); }
@@ -218,7 +254,7 @@ function FlightRowEditor({ guest, initialDraft, onSaved, children }: { guest: Gu
   }
 
   const state: FlightRowEditorState = {
-    draft, formId, busy, error, message, lookupBusy, lookup: (direction) => { void lookup(direction); },
+    draft, formId, busy, error, message, feedbackDirection, lookupBusy, lookup: (direction) => { void lookup(direction); },
     submit: (event) => { void submit(event); },
     setDisplayName: (displayName) => setDraft((current) => ({ ...current, displayName })),
     setLegField: (direction, field, value) => setDraft((current) => ({ ...current, [direction]: { ...current[direction], [field]: value } })),
@@ -232,7 +268,7 @@ type EditableGuestRowProps = {
   saved: boolean;
   onEdit: () => void;
   onCancel: () => void;
-  onSaved: (draft: RowDraft, result: SavedEdit) => void;
+  onSaved: OnSaved;
 };
 
 function focusEditButton(button: HTMLButtonElement | null) {
@@ -297,7 +333,7 @@ function DesktopGuestRow({ row, manualDraft, saved, onEdit, onCancel, onSaved }:
 
 type LookupLegInput = { flightNumber: string; departureDate: string };
 
-function FlightLookupDialog({ guest, mobile, onClose, onManual, onSaved }: { guest: GuestFlight; mobile: boolean; onClose: () => void; onManual: (draft: RowDraft) => void; onSaved: (draft: RowDraft, result: SavedEdit) => void }) {
+function FlightLookupDialog({ guest, mobile, onClose, onManual, onSaved }: { guest: GuestFlight; mobile: boolean; onClose: () => void; onManual: (draft: RowDraft) => void; onSaved: OnSaved }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const pairedInput = (leg: Leg | null): LookupLegInput => {
     const flightNumber = leg?.flightNumber?.trim() ?? "";
@@ -309,6 +345,7 @@ function FlightLookupDialog({ guest, mobile, onClose, onManual, onSaved }: { gue
     outbound: pairedInput(guest.outbound),
   });
   const [busy, setBusy] = useState<"finding" | "saving" | null>(null);
+  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [recoveryDraft, setRecoveryDraft] = useState<RowDraft | null>(null);
   const dialogId = `flight-lookup-${useId().replaceAll(":", "")}`;
@@ -349,6 +386,7 @@ function FlightLookupDialog({ guest, mobile, onClose, onManual, onSaved }: { gue
     setInputs((current) => ({ ...current, [direction]: { ...current[direction], [field]: value } }));
     setRecoveryDraft(null);
     setError("");
+    setMessage("");
   }
 
   function draftFromInputs(): RowDraft {
@@ -364,12 +402,25 @@ function FlightLookupDialog({ guest, mobile, onClose, onManual, onSaved }: { gue
     return { displayName: guest.displayName, inbound: legFor("inbound"), outbound: legFor("outbound") };
   }
 
+  const hasInput = (direction: LegDirection) => Boolean(inputs[direction].flightNumber.trim() || inputs[direction].departureDate);
+  const ready = (direction: LegDirection) => Boolean(inputs[direction].flightNumber.trim() && inputs[direction].departureDate);
+  const changed = (direction: LegDirection) => {
+    const existing = pairedInput(guest[direction]);
+    const input = inputs[direction];
+    return hasInput(direction) && (existing.flightNumber !== input.flightNumber.trim() || existing.departureDate !== input.departureDate);
+  };
+
   async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setError("");
-    const requested = (["inbound", "outbound"] as const).filter((direction) => inputs[direction].flightNumber.trim() || inputs[direction].departureDate);
-    if (requested.length === 0 || requested.some((direction) => !inputs[direction].flightNumber.trim() || !inputs[direction].departureDate)) {
-      setError("Enter both a flight number and departure date for each flight you want to add."); return;
+    event.preventDefault();
+    if (busy) return;
+    setError("");
+    setMessage("");
+    const selected = submittedDirection(event);
+    const requested = (selected ? [selected] : directions).filter(changed);
+    if (!requested.length || requested.some((direction) => !ready(direction))) {
+      setError("Enter a flight number and its departure date."); return;
     }
+    const keepEditing = directions.some((direction) => !requested.includes(direction) && changed(direction));
     const draft = draftFromInputs();
     setBusy("finding");
     try {
@@ -382,7 +433,7 @@ function FlightLookupDialog({ guest, mobile, onClose, onManual, onSaved }: { gue
           throw new Error(`${direction === "inbound" ? "Arrival" : "Return"} flight: ${message}`);
         }
         const found = result.flight as Partial<DraftLeg>;
-        if (![found.airline, found.flightNumber, found.origin, found.destination, found.departureDate, found.departureTime, found.arrivalDate, found.arrivalTime].every((value) => typeof value === "string" && value.length > 0)) throw new Error("The flight lookup returned incomplete details. Check the flight number and date, then try again.");
+        if (![found.flightNumber, found.origin, found.destination, found.departureDate, found.departureTime, found.arrivalDate, found.arrivalTime].every((value) => typeof value === "string" && value.length > 0)) throw new Error("The flight lookup returned incomplete details. Check the flight number and date, then try again.");
         draft[direction] = { ...draft[direction], ...found } as DraftLeg;
       }
       setBusy("saving");
@@ -403,8 +454,15 @@ function FlightLookupDialog({ guest, mobile, onClose, onManual, onSaved }: { gue
         const message = typeof saved === "object" && saved !== null && "error" in saved && typeof saved.error === "string" ? saved.error : "Could not save these flight details. Try again.";
         throw new Error(message);
       }
-      dialogRef.current?.close();
-      onSaved(draft, { displayName: saved.displayName, legs: saved.legs as SavedEdit["legs"] });
+      if (keepEditing && selected) {
+        const { flightNumber, departureDate } = draft[selected];
+        setInputs((current) => ({ ...current, [selected]: { flightNumber, departureDate } }));
+        setMessage(selected === "inbound" ? "Arrival flight saved." : "Return flight saved.");
+        setRecoveryDraft(null);
+      } else {
+        dialogRef.current?.close();
+      }
+      onSaved(draft, { displayName: saved.displayName, legs: saved.legs as SavedEdit["legs"] }, keepEditing);
     } catch (caught) {
       setRecoveryDraft(draft);
       setError(caught instanceof Error ? caught.message : "Could not find and save these flight details. Try again.");
@@ -414,23 +472,27 @@ function FlightLookupDialog({ guest, mobile, onClose, onManual, onSaved }: { gue
 
   const field = (direction: "inbound" | "outbound", label: string) => <fieldset className="flight-lookup-direction">
     <legend>{label}</legend>
-    <label className="flight-inline-field"><span>Flight number</span><input autoFocus={!mobile && direction === "inbound"} type="text" maxLength={20} placeholder="e.g. UA956" value={inputs[direction].flightNumber} disabled={busy !== null}
+    <label className="flight-inline-field"><span>Flight number</span><input autoFocus={!mobile && direction === "inbound"} type="text" maxLength={60} placeholder="e.g. UA956" value={inputs[direction].flightNumber} disabled={busy !== null}
       aria-label={`${label} flight number`} autoCapitalize="characters" onChange={(event) => updateInput(direction, "flightNumber", event.currentTarget.value)} /></label>
     <label className="flight-inline-field"><span>Departure date</span><input type="date" value={inputs[direction].departureDate} disabled={busy !== null}
       aria-label={`${label} flight departure date`} onChange={(event) => updateInput(direction, "departureDate", event.currentTarget.value)} /></label>
+    <button type="submit" value={direction} className="flight-lookup-submit" disabled={busy !== null || !ready(direction) || !changed(direction)}>
+      Find and save {direction === "inbound" ? "arrival" : "return"} flight
+    </button>
   </fieldset>;
 
   return <dialog ref={dialogRef} className="flight-lookup-dialog" aria-labelledby={`${dialogId}-title`} onCancel={(event) => { event.preventDefault(); if (busy === null) onClose(); }}>
       <header><div><p className="flight-dialog-kicker">Group flights · {guest.displayName}</p><h4 id={`${dialogId}-title`}>Add flight details</h4></div>
         <button autoFocus={mobile} type="button" className="flight-dialog-close" aria-label="Close flight lookup" onClick={onClose} disabled={busy !== null}><X aria-hidden="true" size={18} /></button></header>
-      <p className="flight-dialog-intro">Enter each flight number and its departure date. We’ll find the route and times, then save them to the table.</p>
+      <p className="flight-dialog-intro">Enter each flight number and its departure date. For a connection, use the flight into or out of Geneva, or enter the full itinerary manually.</p>
       <form onSubmit={(event) => { void submit(event); }}>
         {field("inbound", "Arriving")}
         {field("outbound", "Departing")}
         {error && <p className="flight-edit-error" role="alert">{error}</p>}
-        <button type="submit" className="flight-lookup-submit" disabled={busy !== null}>
-          {busy === "finding" ? "Finding flight…" : busy === "saving" ? "Saving…" : "Find and save flights"}
-        </button>
+        {message && <p className="flight-edit-status" role="status">{message}</p>}
+        {busy && <p className="flight-edit-status" role="status">{busy === "finding" ? "Finding flights…" : "Saving…"}</p>}
+        {directions.every((direction) => ready(direction) && changed(direction)) &&
+          <button type="submit" className="flight-lookup-submit" disabled={busy !== null}>Find and save both flights</button>}
         <button type="button" className="flight-lookup-manual" disabled={busy !== null} onClick={() => onManual(recoveryDraft ?? draftFromInputs())}>Enter flight details manually</button>
       </form>
   </dialog>;
@@ -449,7 +511,7 @@ export function GroupFlightTable({ flights }: { flights: FlightTable }) {
     setSavedGuestId(null);
     setEditing({ guestId, manualDraft: null });
   };
-  const saveRow = (guest: GuestFlight, draft: RowDraft, result: SavedEdit) => {
+  const saveRow = (guest: GuestFlight, draft: RowDraft, result: SavedEdit, keepEditing = false) => {
     const legs = new Map(result.legs.map((leg) => [leg.direction, leg.flightId]));
     setData((current) => current.map((row) => {
       if (row.id !== guest.id) return row;
@@ -472,8 +534,10 @@ export function GroupFlightTable({ flights }: { flights: FlightTable }) {
       }
       return next;
     }));
-    setEditing((current) => current?.guestId === guest.id ? null : current);
-    setSavedGuestId(guest.id);
+    if (!keepEditing) {
+      setEditing((current) => current?.guestId === guest.id ? null : current);
+      setSavedGuestId(guest.id);
+    }
   };
   return <section className="group-flights" aria-labelledby="group-flights-heading">
     <style>{styles}</style>
@@ -481,7 +545,7 @@ export function GroupFlightTable({ flights }: { flights: FlightTable }) {
     {!data.some((guest) => guest.inbound || guest.outbound) && <p className="flight-help">No flights recorded yet. Everyone is listed below.</p>}
     {mobile ? <>
       <ul className="flight-cards" aria-label="Group Flights">{rows.map((row) => <GuestCard key={row.id} row={row} saved={savedGuestId === row.id} manualDraft={editing?.guestId === row.id ? editing.manualDraft : null}
-        onEdit={() => editRow(row.id)} onCancel={() => setEditing(null)} onSaved={(draft, result) => saveRow(row.original, draft, result)} />)}</ul>
+        onEdit={() => editRow(row.id)} onCancel={() => setEditing(null)} onSaved={(draft, result, keepEditing) => saveRow(row.original, draft, result, keepEditing)} />)}</ul>
     </> : <div className="flight-table-frame"><table className="flight-table" aria-label="Group Flights">
       <colgroup><col /><col /><col /><col /><col /><col /></colgroup>
       <thead>{table.getHeaderGroups().map((group) => <tr key={group.id}>{group.headers.map((header) => <th key={header.id} colSpan={header.colSpan}
@@ -489,11 +553,11 @@ export function GroupFlightTable({ flights }: { flights: FlightTable }) {
         {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
       </th>)}</tr>)}</thead>
       <tbody>{rows.map((row) => <DesktopGuestRow key={row.id} row={row} saved={savedGuestId === row.id} manualDraft={editing?.guestId === row.id ? editing.manualDraft : null}
-        onEdit={() => editRow(row.id)} onCancel={() => setEditing(null)} onSaved={(draft, result) => saveRow(row.original, draft, result)} />)}</tbody>
+        onEdit={() => editRow(row.id)} onCancel={() => setEditing(null)} onSaved={(draft, result, keepEditing) => saveRow(row.original, draft, result, keepEditing)} />)}</tbody>
     </table></div>}
     {lookupGuest && <FlightLookupDialog guest={lookupGuest} mobile={mobile} onClose={() => setEditing(null)}
       onManual={(manualDraft) => setEditing({ guestId: lookupGuest.id, manualDraft })}
-      onSaved={(draft, result) => saveRow(lookupGuest, draft, result)} />}
+      onSaved={(draft, result, keepEditing) => saveRow(lookupGuest, draft, result, keepEditing)} />}
   </section>;
 }
 
@@ -546,7 +610,11 @@ const styles = `
 .flight-table :is(button, input):focus-visible, .flight-cards :is(button, input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .flight-inline-actions { display: grid; gap: 6px; }
 .flight-inline-action-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-.flight-inline-actions .flight-edit-save, .flight-inline-actions .flight-edit-cancel { width: 44px; min-width: 44px; padding: 0; }
+.flight-inline-actions .flight-edit-save { gap: 6px; padding-inline: 6px; }
+.flight-edit-save svg { flex: none; }
+.flight-inline-actions .flight-edit-cancel { width: 44px; min-width: 44px; padding: 0; }
+.flight-leg-save { min-height: 44px; margin-top: 8px; padding: 6px 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.flight-leg-save:disabled { opacity: .6; cursor: wait; }
 .flight-edit-error, .flight-edit-status { margin: 0; font-size: 12px; line-height: 1.35; }
 .flight-edit-error { color: var(--danger); }
 .flight-edit-status { color: var(--text-muted); }
@@ -565,6 +633,7 @@ const styles = `
 .flight-lookup-direction { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; min-width: 0; margin: 0; padding: 12px; border: 1px solid var(--border-subtle); }
 .flight-lookup-direction legend { padding: 0 5px; font-size: 12px; font-weight: 700; }
 .flight-lookup-direction .flight-inline-field { font-size: 11px; }
+.flight-lookup-direction > .flight-lookup-submit { grid-column: 1 / -1; }
 .flight-lookup-direction input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--border-strong); border-radius: 0; background: var(--surface); color: var(--text); font: inherit; font-size: 14px; }
 .flight-lookup-submit { min-height: 48px; margin-top: 2px; padding: 10px 16px; border: 1px solid var(--text); border-radius: 0; background: var(--text); color: var(--surface); font: inherit; font-weight: 700; cursor: pointer; }
 .flight-lookup-manual { min-height: 44px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font: inherit; cursor: pointer; }
@@ -573,6 +642,10 @@ const styles = `
 /* The sub-860px card layout remains the same content and ordering as the table. */
 @media (max-width: 859px) {
   .flight-guest-card > .flight-inline-actions { margin-top: 12px; }
+  .flight-row-is-editing .flight-schedule > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .flight-row-is-editing .flight-schedule dd { display: grid; }
+  .flight-row-is-editing :is(.flight-inline-name, .flight-inline-field input, .flight-inline-datetime) { font-size: 16px; }
+  .flight-row-is-editing :is(.flight-lookup input[type="date"], .flight-inline-datetime) { width: auto; justify-self: stretch; }
   .flight-guest-card h4 a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
   .flight-lookup-button:active, .flight-guest-card a:active { color: var(--brand-dim); }
   .flight-lookup-dialog {

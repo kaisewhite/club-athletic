@@ -260,7 +260,7 @@ describe("Flights route", () => {
     const flightNumber = page.querySelector<HTMLInputElement>('[aria-label="Arriving flight number"]')!;
     const departureDate = page.querySelector<HTMLInputElement>('[aria-label="Arriving flight departure date"]')!;
     setInputValue(flightNumber, "UA956"); setInputValue(departureDate, "2027-01-28");
-    const submit = page.querySelector<HTMLButtonElement>(".flight-lookup-submit")!;
+    const submit = page.querySelector<HTMLButtonElement>('button[value="inbound"]')!;
     await act(async () => { submit.click(); await Promise.resolve(); await Promise.resolve(); });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const [lookupUrl, lookupInit] = fetchMock.mock.calls[0] as [string, RequestInit];
@@ -298,7 +298,7 @@ describe("Flights route", () => {
     setInputValue(input("Arriving flight departure date"), "2027-01-28");
     setInputValue(input("Departing flight number"), "UA9720");
     setInputValue(input("Departing flight departure date"), "2027-02-06");
-    await act(async () => page.querySelector<HTMLButtonElement>(".flight-lookup-submit")!.click());
+    await act(async () => page.querySelector<HTMLButtonElement>(".flight-lookup-submit:not([value])")!.click());
     expect(page.querySelector('[role="alert"]')?.textContent).toContain("Return flight: No matching flight");
     expect(fetchMock).toHaveBeenCalledTimes(2);
     const manual = [...page.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === "Enter flight details manually");
@@ -334,9 +334,54 @@ describe("Flights route", () => {
     await act(async () => page.querySelector<HTMLButtonElement>('[aria-label="Edit flight details for No Flights"]')!.click());
     setInputValue(page.querySelector<HTMLInputElement>('[aria-label="Arriving flight number"]')!, "UA956");
     setInputValue(page.querySelector<HTMLInputElement>('[aria-label="Arriving flight departure date"]')!, "2027-01-28");
-    await act(async () => { page.querySelector<HTMLButtonElement>(".flight-lookup-submit")!.click(); await Promise.resolve(); await Promise.resolve(); });
+    await act(async () => { page.querySelector<HTMLButtonElement>('button[value="inbound"]')!.click(); await Promise.resolve(); await Promise.resolve(); });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(page.querySelector('[role="alert"]')?.textContent).toContain("A flight was added while you were editing");
     expect(page.querySelector('dialog.flight-lookup-dialog')).not.toBeNull();
+  });
+
+  it("saves a single lookup without sending the other incomplete direction", async () => {
+    const found = { airline: "Swiss", flightNumber: "LX3565", origin: "VIE", destination: "GVA", departureDate: "2027-01-29", departureTime: "17:35", arrivalDate: "2027-01-29", arrivalTime: "19:10" };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(Response.json({ ok: true, flight: found }))
+      .mockResolvedValueOnce(Response.json({ ok: true, displayName: "Separate Guest", legs: [{ direction: "INBOUND", flightId: "new-arrival" }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const page = await mount([guest("Separate Guest")]);
+    const input = (label: string) => page.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!;
+    await act(async () => page.querySelector<HTMLButtonElement>('[aria-label="Edit flight details for Separate Guest"]')!.click());
+    setInputValue(input("Arriving flight number"), "LX3565");
+    setInputValue(input("Arriving flight departure date"), "2027-01-29");
+    setInputValue(input("Departing flight number"), "LX64");
+    await act(async () => page.querySelector<HTMLButtonElement>('button[value="inbound"]')!.click());
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1].body)).legs).toEqual([
+      { direction: "INBOUND", expectedFlightId: null, ...found },
+    ]);
+    expect(input("Departing flight number").value).toBe("LX64");
+    expect(page.querySelector('[role="status"]')?.textContent).toBe("Arrival flight saved.");
+  });
+
+  it("allows a manual return before the arrival details are known", async () => {
+    narrow = true;
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({ ok: true, displayName: "Return First", legs: [{ direction: "OUTBOUND", flightId: "new-return" }] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const page = await mount([guest("Return First")]);
+    const input = (label: string) => page.querySelector<HTMLInputElement>(`[aria-label="${label}"]`)!;
+    await act(async () => page.querySelector<HTMLButtonElement>('[aria-label="Edit flight details for Return First"]')!.click());
+    setInputValue(input("Arriving flight number"), "LX3565");
+    await act(async () => page.querySelector<HTMLButtonElement>(".flight-lookup-manual")!.click());
+    setInputValue(input("Return flight from"), "ZRH");
+    setInputValue(input("Return flight to"), "MIA");
+    setInputValue(input("Return departure date and time"), "2027-02-06T12:50");
+    setInputValue(input("Return arrival date and time"), "2027-02-06T17:30");
+    await act(async () => page.querySelector<HTMLButtonElement>('button[value="outbound"]')!.click());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("/api/flight-details");
+    expect(JSON.parse(String(fetchMock.mock.calls[0]?.[1].body)).legs).toEqual([{
+      direction: "OUTBOUND", expectedFlightId: null, airline: null, flightNumber: null, origin: "ZRH", destination: "MIA",
+      departureDate: "2027-02-06", departureTime: "12:50", arrivalDate: "2027-02-06", arrivalTime: "17:30",
+    }]);
+    expect(input("Arrival flight number for lookup").value).toBe("LX3565");
+    expect(page.querySelector('[role="status"]')?.textContent).toBe("Return flight saved.");
   });
 });

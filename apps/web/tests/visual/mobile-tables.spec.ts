@@ -111,8 +111,9 @@ for (const width of [320, 390]) {
       return number && date && number.left === date.left && Math.abs(number.right - date.right) < 1 &&
         date.right <= fieldset.getBoundingClientRect().right;
     }))).toBe(true);
-    await dialog.getByRole("button", { name: "Find and save flights" }).scrollIntoViewIfNeeded();
-    await expect(dialog.getByRole("button", { name: "Find and save flights" })).toBeInViewport();
+    const saveArrival = dialog.getByRole("button", { name: "Find and save arrival flight" });
+    await saveArrival.scrollIntoViewIfNeeded();
+    await expect(saveArrival).toBeInViewport();
   });
 }
 

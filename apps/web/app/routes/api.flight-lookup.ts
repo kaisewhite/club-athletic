@@ -6,7 +6,7 @@ const HOST = "aerodatabox.p.rapidapi.com";
 const MAX_BODY_BYTES = 2 * 1024;
 const limiter = createTextLimiter(Date.now, 60_000, 5, 60_000);
 const inputSchema = z.object({
-  flightNumber: z.string().trim().min(2).max(20).regex(/^[A-Za-z0-9 ]+$/),
+  flightNumber: z.string().trim().min(2).max(60),
   departureDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 }).strict();
 
@@ -17,6 +17,19 @@ type ProviderFlight = {
   departure?: { airport?: { iata?: string }; scheduledTime?: { local?: string } | string; scheduledTimeLocal?: string };
   arrival?: { airport?: { iata?: string }; scheduledTime?: { local?: string } | string; scheduledTimeLocal?: string };
 };
+
+// Verified booking codeshares on the trip dates whose dated AeroDataBox records
+// are indexed under the operating number. Match the route before using one.
+const tripCodeshares = [
+  { booking: "UA9720", date: "2027-02-06", operating: "LX22", airline: "United Airlines", origin: "GVA", destination: "JFK" },
+  { booking: "LX3565", date: "2027-01-29", operating: "OS155", airline: "SWISS", origin: "VIE", destination: "GVA" },
+];
+
+function normalizeFlightNumber(value: string) {
+  // Booking confirmations may prefix the number with the carrier's name.
+  const match = /^(?:[A-Z][A-Z.'’&-]*\s+)*((?:[A-Z]{2,3}|[A-Z]\d|\d[A-Z])\s*\d{1,4}[A-Z]?)$/.exec(value.trim().toUpperCase());
+  return match?.[1]?.replace(/\s+/g, "");
+}
 
 function noMatchingFlight() {
   return Response.json({ ok: false, error: "No matching flight was found for that date. Check the date or try the operating airline’s flight number from your booking." }, { status: 404 });
@@ -93,6 +106,8 @@ export async function action({ request }: { request: Request }) {
   try { body = JSON.parse(raw); } catch { return Response.json({ ok: false, error: "Invalid request body." }, { status: 400 }); }
   const parsed = inputSchema.safeParse(body);
   if (!parsed.success) return Response.json({ ok: false, error: "Enter a flight number and departure date." }, { status: 400 });
+  const flightNumber = normalizeFlightNumber(parsed.data.flightNumber);
+  if (!flightNumber) return Response.json({ ok: false, error: "Enter one flight number from your booking, such as LX3565." }, { status: 400 });
   const date = new Date(`${parsed.data.departureDate}T00:00:00Z`);
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== parsed.data.departureDate) return Response.json({ ok: false, error: "Enter a valid departure date." }, { status: 400 });
   const retryAfter = limiter.take(clientKey(request));
@@ -100,11 +115,9 @@ export async function action({ request }: { request: Request }) {
 
   const key = process.env.RAPID_API_KEY;
   if (!key) return Response.json({ ok: false, error: "Flight lookup is unavailable right now." }, { status: 503 });
-  const flightNumber = parsed.data.flightNumber.replaceAll(" ", "").toUpperCase();
   const departureDate = parsed.data.departureDate;
-  // AeroDataBox only lists this trip's Geneva–JFK return under the SWISS operating number.
-  const swissReturnCodeshare = flightNumber === "UA9720" && departureDate === "2027-02-06";
-  const lookupNumber = swissReturnCodeshare ? "LX22" : flightNumber;
+  const codeshare = tripCodeshares.find(({ booking, date }) => booking === flightNumber && date === departureDate);
+  const lookupNumber = codeshare?.operating ?? flightNumber;
   const url = new URL(`https://${HOST}/flights/number/${encodeURIComponent(lookupNumber)}/${departureDate}`);
   url.searchParams.set("dateLocalRole", "Departure");
   try {
@@ -118,16 +131,16 @@ export async function action({ request }: { request: Request }) {
     if (payload === null) return noMatchingFlight();
     if (!Array.isArray(payload)) return Response.json({ ok: false, error: "Flight lookup returned an unexpected response. Try again shortly." }, { status: 502 });
     const entries = payload.filter((item): item is ProviderFlight => typeof item === "object" && item !== null);
-    const exact = entries.filter((item) => typeof item.number === "string" && item.number.replaceAll(" ", "").toUpperCase() === lookupNumber);
+    const exact = entries.filter((item) => typeof item.number === "string" && normalizeFlightNumber(item.number) === lookupNumber);
     // A dated codeshare lookup can identify the flight by its operating number.
-    const matches = !swissReturnCodeshare && entries.length === 1 && entries[0]?.codeshareStatus === "IsOperator" ? entries : exact;
+    const matches = !codeshare && entries.length === 1 && entries[0]?.codeshareStatus === "IsOperator" ? entries : exact;
     const flights = matches.map(toFlight)
       .filter((flight): flight is NonNullable<typeof flight> => flight !== null && flight.departureDate === departureDate)
-      .filter((flight) => !swissReturnCodeshare || (flight.origin === "GVA" && flight.destination === "JFK"));
+      .filter((flight) => !codeshare || (flight.origin === codeshare.origin && flight.destination === codeshare.destination));
     if (flights.length === 0) return noMatchingFlight();
     if (flights.length > 1) return Response.json({ ok: false, error: "More than one matching flight was found. Check the flight number and date, then try again." }, { status: 409 });
     const flight = flights[0]!;
-    return Response.json({ ok: true, flight: swissReturnCodeshare ? { ...flight, flightNumber, airline: "United Airlines" } : flight });
+    return Response.json({ ok: true, flight: codeshare ? { ...flight, flightNumber, airline: codeshare.airline } : flight });
   } catch (error) {
     console.error("AeroDataBox lookup request failed.", error instanceof Error ? error.name : "Unknown error");
     return Response.json({ ok: false, error: "Flight lookup is temporarily unavailable. Try again shortly." }, { status: 502 });

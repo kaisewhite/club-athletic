@@ -38,16 +38,14 @@ export class PublicFlightEditConflict extends PublicFlightEditError {}
 
 const PUBLIC_TRIP_KEY = "meribel-2027";
 
-/** Parse an explicit local calendar date/time and reject DST gaps and folds.
- * The reviewed airport map contains one-hour DST transitions; examine both
- * neighboring offsets instead of accepting date-fns-tz's arbitrary fold choice. */
+/** Parse an explicit local calendar date/time and reject DST gaps and folds. */
 export function resolveFlightLocalTime(date: string | null, time: string | null, airport: string): Date {
   requireThat(date && /^\d{4}-\d{2}-\d{2}$/.test(date), "An explicit flight date is required.");
   requireThat(time && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time), "An explicit 24-hour flight time is required.");
   const calendar = new Date(`${date}T00:00:00.000Z`);
   requireThat(Number.isFinite(calendar.getTime()) && calendar.toISOString().slice(0, 10) === date, "Flight date is invalid.");
   let zone: string;
-  try { zone = airportTimeZone(airport); } catch { throw new FlightWriteRefusal("The airport timezone needs clarification."); }
+  try { zone = airportTimeZone(airport); } catch { throw new FlightWriteRefusal(`Airport code ${airport} was not recognized. Check the three-letter code on your booking.`); }
   const local = `${date}T${time}:00`;
   const proposed = fromZonedTime(local, zone);
   requireThat(Number.isFinite(proposed.getTime()), "Flight time is invalid.");
