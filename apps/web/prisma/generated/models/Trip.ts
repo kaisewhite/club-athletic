@@ -29,11 +29,13 @@ export type AggregateTrip = {
 export type TripAvgAggregateOutputType = {
   chefBreakfastCount: number | null
   chefDinnerCount: number | null
+  shuttleFareUsdCents: number | null
 }
 
 export type TripSumAggregateOutputType = {
   chefBreakfastCount: number | null
   chefDinnerCount: number | null
+  shuttleFareUsdCents: number | null
 }
 
 export type TripMinAggregateOutputType = {
@@ -49,6 +51,7 @@ export type TripMinAggregateOutputType = {
   status: string | null
   chefBreakfastCount: number | null
   chefDinnerCount: number | null
+  shuttleFareUsdCents: number | null
   flightArrivalCutoff: string | null
   flightArrivalTarget: string | null
   flightReturnCutoff: string | null
@@ -68,6 +71,7 @@ export type TripMaxAggregateOutputType = {
   status: string | null
   chefBreakfastCount: number | null
   chefDinnerCount: number | null
+  shuttleFareUsdCents: number | null
   flightArrivalCutoff: string | null
   flightArrivalTarget: string | null
   flightReturnCutoff: string | null
@@ -88,6 +92,7 @@ export type TripCountAggregateOutputType = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: number
+  shuttleFareUsdCents: number
   flightArrivalCutoff: number
   flightArrivalTarget: number
   flightReturnCutoff: number
@@ -99,11 +104,13 @@ export type TripCountAggregateOutputType = {
 export type TripAvgAggregateInputType = {
   chefBreakfastCount?: true
   chefDinnerCount?: true
+  shuttleFareUsdCents?: true
 }
 
 export type TripSumAggregateInputType = {
   chefBreakfastCount?: true
   chefDinnerCount?: true
+  shuttleFareUsdCents?: true
 }
 
 export type TripMinAggregateInputType = {
@@ -119,6 +126,7 @@ export type TripMinAggregateInputType = {
   status?: true
   chefBreakfastCount?: true
   chefDinnerCount?: true
+  shuttleFareUsdCents?: true
   flightArrivalCutoff?: true
   flightArrivalTarget?: true
   flightReturnCutoff?: true
@@ -138,6 +146,7 @@ export type TripMaxAggregateInputType = {
   status?: true
   chefBreakfastCount?: true
   chefDinnerCount?: true
+  shuttleFareUsdCents?: true
   flightArrivalCutoff?: true
   flightArrivalTarget?: true
   flightReturnCutoff?: true
@@ -158,6 +167,7 @@ export type TripCountAggregateInputType = {
   chefBreakfastCount?: true
   chefDinnerCount?: true
   pricing?: true
+  shuttleFareUsdCents?: true
   flightArrivalCutoff?: true
   flightArrivalTarget?: true
   flightReturnCutoff?: true
@@ -265,6 +275,7 @@ export type TripGroupByOutputType = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: runtime.JsonValue
+  shuttleFareUsdCents: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -308,6 +319,7 @@ export type TripWhereInput = {
   chefBreakfastCount?: Prisma.IntFilter<"Trip"> | number
   chefDinnerCount?: Prisma.IntFilter<"Trip"> | number
   pricing?: Prisma.JsonFilter<"Trip">
+  shuttleFareUsdCents?: Prisma.IntNullableFilter<"Trip"> | number | null
   flightArrivalCutoff?: Prisma.StringFilter<"Trip"> | string
   flightArrivalTarget?: Prisma.StringFilter<"Trip"> | string
   flightReturnCutoff?: Prisma.StringFilter<"Trip"> | string
@@ -337,6 +349,7 @@ export type TripOrderByWithRelationInput = {
   chefBreakfastCount?: Prisma.SortOrder
   chefDinnerCount?: Prisma.SortOrder
   pricing?: Prisma.SortOrder
+  shuttleFareUsdCents?: Prisma.SortOrderInput | Prisma.SortOrder
   flightArrivalCutoff?: Prisma.SortOrder
   flightArrivalTarget?: Prisma.SortOrder
   flightReturnCutoff?: Prisma.SortOrder
@@ -369,6 +382,7 @@ export type TripWhereUniqueInput = Prisma.AtLeast<{
   chefBreakfastCount?: Prisma.IntFilter<"Trip"> | number
   chefDinnerCount?: Prisma.IntFilter<"Trip"> | number
   pricing?: Prisma.JsonFilter<"Trip">
+  shuttleFareUsdCents?: Prisma.IntNullableFilter<"Trip"> | number | null
   flightArrivalCutoff?: Prisma.StringFilter<"Trip"> | string
   flightArrivalTarget?: Prisma.StringFilter<"Trip"> | string
   flightReturnCutoff?: Prisma.StringFilter<"Trip"> | string
@@ -398,6 +412,7 @@ export type TripOrderByWithAggregationInput = {
   chefBreakfastCount?: Prisma.SortOrder
   chefDinnerCount?: Prisma.SortOrder
   pricing?: Prisma.SortOrder
+  shuttleFareUsdCents?: Prisma.SortOrderInput | Prisma.SortOrder
   flightArrivalCutoff?: Prisma.SortOrder
   flightArrivalTarget?: Prisma.SortOrder
   flightReturnCutoff?: Prisma.SortOrder
@@ -426,6 +441,7 @@ export type TripScalarWhereWithAggregatesInput = {
   chefBreakfastCount?: Prisma.IntWithAggregatesFilter<"Trip"> | number
   chefDinnerCount?: Prisma.IntWithAggregatesFilter<"Trip"> | number
   pricing?: Prisma.JsonWithAggregatesFilter<"Trip">
+  shuttleFareUsdCents?: Prisma.IntNullableWithAggregatesFilter<"Trip"> | number | null
   flightArrivalCutoff?: Prisma.StringWithAggregatesFilter<"Trip"> | string
   flightArrivalTarget?: Prisma.StringWithAggregatesFilter<"Trip"> | string
   flightReturnCutoff?: Prisma.StringWithAggregatesFilter<"Trip"> | string
@@ -446,6 +462,7 @@ export type TripCreateInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -474,6 +491,7 @@ export type TripUncheckedCreateInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -502,6 +520,7 @@ export type TripUpdateInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -530,6 +549,7 @@ export type TripUncheckedUpdateInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -558,6 +578,7 @@ export type TripCreateManyInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -578,6 +599,7 @@ export type TripUpdateManyMutationInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -597,6 +619,7 @@ export type TripUncheckedUpdateManyInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -617,6 +640,7 @@ export type TripCountOrderByAggregateInput = {
   chefBreakfastCount?: Prisma.SortOrder
   chefDinnerCount?: Prisma.SortOrder
   pricing?: Prisma.SortOrder
+  shuttleFareUsdCents?: Prisma.SortOrder
   flightArrivalCutoff?: Prisma.SortOrder
   flightArrivalTarget?: Prisma.SortOrder
   flightReturnCutoff?: Prisma.SortOrder
@@ -626,6 +650,7 @@ export type TripCountOrderByAggregateInput = {
 export type TripAvgOrderByAggregateInput = {
   chefBreakfastCount?: Prisma.SortOrder
   chefDinnerCount?: Prisma.SortOrder
+  shuttleFareUsdCents?: Prisma.SortOrder
 }
 
 export type TripMaxOrderByAggregateInput = {
@@ -641,6 +666,7 @@ export type TripMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   chefBreakfastCount?: Prisma.SortOrder
   chefDinnerCount?: Prisma.SortOrder
+  shuttleFareUsdCents?: Prisma.SortOrder
   flightArrivalCutoff?: Prisma.SortOrder
   flightArrivalTarget?: Prisma.SortOrder
   flightReturnCutoff?: Prisma.SortOrder
@@ -660,6 +686,7 @@ export type TripMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   chefBreakfastCount?: Prisma.SortOrder
   chefDinnerCount?: Prisma.SortOrder
+  shuttleFareUsdCents?: Prisma.SortOrder
   flightArrivalCutoff?: Prisma.SortOrder
   flightArrivalTarget?: Prisma.SortOrder
   flightReturnCutoff?: Prisma.SortOrder
@@ -669,6 +696,7 @@ export type TripMinOrderByAggregateInput = {
 export type TripSumOrderByAggregateInput = {
   chefBreakfastCount?: Prisma.SortOrder
   chefDinnerCount?: Prisma.SortOrder
+  shuttleFareUsdCents?: Prisma.SortOrder
 }
 
 export type TripListRelationFilter = {
@@ -700,6 +728,14 @@ export type DateTimeFieldUpdateOperationsInput = {
 
 export type IntFieldUpdateOperationsInput = {
   set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
   increment?: number
   decrement?: number
   multiply?: number
@@ -874,6 +910,7 @@ export type TripCreateWithoutPropertyInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -901,6 +938,7 @@ export type TripUncheckedCreateWithoutPropertyInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -957,6 +995,7 @@ export type TripScalarWhereInput = {
   chefBreakfastCount?: Prisma.IntFilter<"Trip"> | number
   chefDinnerCount?: Prisma.IntFilter<"Trip"> | number
   pricing?: Prisma.JsonFilter<"Trip">
+  shuttleFareUsdCents?: Prisma.IntNullableFilter<"Trip"> | number | null
   flightArrivalCutoff?: Prisma.StringFilter<"Trip"> | string
   flightArrivalTarget?: Prisma.StringFilter<"Trip"> | string
   flightReturnCutoff?: Prisma.StringFilter<"Trip"> | string
@@ -977,6 +1016,7 @@ export type TripCreateWithoutGuestsInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1004,6 +1044,7 @@ export type TripUncheckedCreateWithoutGuestsInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1047,6 +1088,7 @@ export type TripUpdateWithoutGuestsInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1074,6 +1116,7 @@ export type TripUncheckedUpdateWithoutGuestsInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1101,6 +1144,7 @@ export type TripCreateWithoutShuttlesInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1128,6 +1172,7 @@ export type TripUncheckedCreateWithoutShuttlesInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1171,6 +1216,7 @@ export type TripUpdateWithoutShuttlesInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1198,6 +1244,7 @@ export type TripUncheckedUpdateWithoutShuttlesInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1225,6 +1272,7 @@ export type TripCreateWithoutScheduleDaysInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1252,6 +1300,7 @@ export type TripUncheckedCreateWithoutScheduleDaysInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1295,6 +1344,7 @@ export type TripUpdateWithoutScheduleDaysInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1322,6 +1372,7 @@ export type TripUncheckedUpdateWithoutScheduleDaysInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1349,6 +1400,7 @@ export type TripCreateWithoutFlightRecommendationsInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1376,6 +1428,7 @@ export type TripUncheckedCreateWithoutFlightRecommendationsInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1419,6 +1472,7 @@ export type TripUpdateWithoutFlightRecommendationsInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1446,6 +1500,7 @@ export type TripUncheckedUpdateWithoutFlightRecommendationsInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1473,6 +1528,7 @@ export type TripCreateWithoutFolieDouceVotesInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1500,6 +1556,7 @@ export type TripUncheckedCreateWithoutFolieDouceVotesInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1543,6 +1600,7 @@ export type TripUpdateWithoutFolieDouceVotesInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1570,6 +1628,7 @@ export type TripUncheckedUpdateWithoutFolieDouceVotesInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1597,6 +1656,7 @@ export type TripCreateWithoutLinksInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1624,6 +1684,7 @@ export type TripUncheckedCreateWithoutLinksInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1667,6 +1728,7 @@ export type TripUpdateWithoutLinksInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1694,6 +1756,7 @@ export type TripUncheckedUpdateWithoutLinksInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1721,6 +1784,7 @@ export type TripCreateWithoutNotesInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1748,6 +1812,7 @@ export type TripUncheckedCreateWithoutNotesInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1791,6 +1856,7 @@ export type TripUpdateWithoutNotesInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1818,6 +1884,7 @@ export type TripUncheckedUpdateWithoutNotesInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1845,6 +1912,7 @@ export type TripCreateWithoutConversationsInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1872,6 +1940,7 @@ export type TripUncheckedCreateWithoutConversationsInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1915,6 +1984,7 @@ export type TripUpdateWithoutConversationsInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1942,6 +2012,7 @@ export type TripUncheckedUpdateWithoutConversationsInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1969,6 +2040,7 @@ export type TripCreateManyPropertyInput = {
   chefBreakfastCount: number
   chefDinnerCount: number
   pricing: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: number | null
   flightArrivalCutoff: string
   flightArrivalTarget: string
   flightReturnCutoff: string
@@ -1988,6 +2060,7 @@ export type TripUpdateWithoutPropertyInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2015,6 +2088,7 @@ export type TripUncheckedUpdateWithoutPropertyInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2042,6 +2116,7 @@ export type TripUncheckedUpdateManyWithoutPropertyInput = {
   chefBreakfastCount?: Prisma.IntFieldUpdateOperationsInput | number
   chefDinnerCount?: Prisma.IntFieldUpdateOperationsInput | number
   pricing?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  shuttleFareUsdCents?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   flightArrivalCutoff?: Prisma.StringFieldUpdateOperationsInput | string
   flightArrivalTarget?: Prisma.StringFieldUpdateOperationsInput | string
   flightReturnCutoff?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2155,6 +2230,7 @@ export type TripSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   chefBreakfastCount?: boolean
   chefDinnerCount?: boolean
   pricing?: boolean
+  shuttleFareUsdCents?: boolean
   flightArrivalCutoff?: boolean
   flightArrivalTarget?: boolean
   flightReturnCutoff?: boolean
@@ -2185,6 +2261,7 @@ export type TripSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   chefBreakfastCount?: boolean
   chefDinnerCount?: boolean
   pricing?: boolean
+  shuttleFareUsdCents?: boolean
   flightArrivalCutoff?: boolean
   flightArrivalTarget?: boolean
   flightReturnCutoff?: boolean
@@ -2206,6 +2283,7 @@ export type TripSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   chefBreakfastCount?: boolean
   chefDinnerCount?: boolean
   pricing?: boolean
+  shuttleFareUsdCents?: boolean
   flightArrivalCutoff?: boolean
   flightArrivalTarget?: boolean
   flightReturnCutoff?: boolean
@@ -2227,13 +2305,14 @@ export type TripSelectScalar = {
   chefBreakfastCount?: boolean
   chefDinnerCount?: boolean
   pricing?: boolean
+  shuttleFareUsdCents?: boolean
   flightArrivalCutoff?: boolean
   flightArrivalTarget?: boolean
   flightReturnCutoff?: boolean
   propertyId?: boolean
 }
 
-export type TripOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seedKey" | "name" | "destination" | "resort" | "startDate" | "endDate" | "timezone" | "currency" | "status" | "chefBreakfastCount" | "chefDinnerCount" | "pricing" | "flightArrivalCutoff" | "flightArrivalTarget" | "flightReturnCutoff" | "propertyId", ExtArgs["result"]["trip"]>
+export type TripOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "seedKey" | "name" | "destination" | "resort" | "startDate" | "endDate" | "timezone" | "currency" | "status" | "chefBreakfastCount" | "chefDinnerCount" | "pricing" | "shuttleFareUsdCents" | "flightArrivalCutoff" | "flightArrivalTarget" | "flightReturnCutoff" | "propertyId", ExtArgs["result"]["trip"]>
 export type TripInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   property?: boolean | Prisma.PropertyDefaultArgs<ExtArgs>
   guests?: boolean | Prisma.Trip$guestsArgs<ExtArgs>
@@ -2280,6 +2359,7 @@ export type $TripPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     chefBreakfastCount: number
     chefDinnerCount: number
     pricing: runtime.JsonValue
+    shuttleFareUsdCents: number | null
     flightArrivalCutoff: string
     flightArrivalTarget: string
     flightReturnCutoff: string
@@ -2729,6 +2809,7 @@ export interface TripFieldRefs {
   readonly chefBreakfastCount: Prisma.FieldRef<"Trip", 'Int'>
   readonly chefDinnerCount: Prisma.FieldRef<"Trip", 'Int'>
   readonly pricing: Prisma.FieldRef<"Trip", 'Json'>
+  readonly shuttleFareUsdCents: Prisma.FieldRef<"Trip", 'Int'>
   readonly flightArrivalCutoff: Prisma.FieldRef<"Trip", 'String'>
   readonly flightArrivalTarget: Prisma.FieldRef<"Trip", 'String'>
   readonly flightReturnCutoff: Prisma.FieldRef<"Trip", 'String'>

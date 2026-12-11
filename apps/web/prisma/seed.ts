@@ -360,7 +360,10 @@ async function seed(tx: Prisma.TransactionClient): Promise<void> {
     skipDuplicates: true,
   });
   // The booking rules are edited here and pushed, whatever the row held before.
-  await tx.trip.update({ where: { id: trip.id }, data: { flightArrivalCutoff: "09:30", flightArrivalTarget: "08:30", flightReturnCutoff: "10:00", pricing: PRICING } });
+  await tx.trip.update({ where: { id: trip.id }, data: {
+    flightArrivalCutoff: "09:30", flightArrivalTarget: "08:30", flightReturnCutoff: "10:00",
+    pricing: PRICING, shuttleFareUsdCents: 12500,
+  } });
   await removeDroppedGuest(tx, "Tim Kurdi");
   await removeDroppedGuest(tx, "Kristy Kelly");
   await removeDroppedGuest(tx, "Christine Calvo");
@@ -504,7 +507,12 @@ async function seed(tx: Prisma.TransactionClient): Promise<void> {
   const shuttles = [
     { direction: "INBOUND" as const, departWindowStart: new Date("2027-01-30T10:30:00+01:00"),
       departWindowEnd: new Date("2027-01-30T11:00:00+01:00"), pickupLocation: "Geneva Airport (GVA)",
-      dropoffLocation: "269 Rte de l'Altiport + 181 Imp. des Fontaines", durationMinutes: 120 },
+      dropoffLocation: "269 Rte de l'Altiport + 181 Imp. des Fontaines",
+      dropoffManifest: {
+        "269 Rte de l'Altiport": { chalet: "Chalet Falcon", passengers: 19 },
+        "181 Imp. des Fontaines": { chalet: "Chalet Chouette", passengers: 14 },
+      },
+      durationMinutes: 120 },
     // Return pickup 04:00 sharp — Alps2Alps (2026-09-24): "targeting 4:00 AM for
     // pickup would actually be even better than 4:15–4:30". Winter roads: ~2.5 h.
     { direction: "OUTBOUND" as const, departWindowStart: new Date("2027-02-06T04:00:00+01:00"),

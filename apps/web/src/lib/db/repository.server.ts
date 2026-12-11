@@ -123,9 +123,14 @@ export async function getFlightRecommendations(tripKey = DEFAULT_TRIP_KEY) {
 }
 
 export async function getShuttles(tripKey = DEFAULT_TRIP_KEY) {
-  return withReadDatabase(async (db) => (await db.trip.findUniqueOrThrow({
-    where: { seedKey: tripKey }, select: { shuttles: { orderBy: { departWindowStart: "asc" } } },
-  })).shuttles);
+  return (await getShuttlePage(tripKey)).shuttles;
+}
+
+export async function getShuttlePage(tripKey = DEFAULT_TRIP_KEY) {
+  return withReadDatabase((db) => db.trip.findUniqueOrThrow({
+    where: { seedKey: tripKey },
+    select: { shuttleFareUsdCents: true, shuttles: { orderBy: { departWindowStart: "asc" } } },
+  }));
 }
 
 export async function getProperty(tripKey = DEFAULT_TRIP_KEY) {

@@ -650,14 +650,6 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type PropertyCreateNestedOneWithoutFloorsInput = {
   create?: Prisma.XOR<Prisma.PropertyCreateWithoutFloorsInput, Prisma.PropertyUncheckedCreateWithoutFloorsInput>
   connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutFloorsInput

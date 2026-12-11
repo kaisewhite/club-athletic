@@ -92,6 +92,7 @@ model Trip {
   chefBreakfastCount  Int
   chefDinnerCount     Int
   pricing             Json           @db.JsonB
+  shuttleFareUsdCents Int?
   // Local airport times on startDate/endDate, interpreted in timezone.
   flightArrivalCutoff String
   flightArrivalTarget String
@@ -264,6 +265,7 @@ model Shuttle {
   departWindowEnd   DateTime  @db.Timestamptz(3)
   pickupLocation    String
   dropoffLocation   String
+  dropoffManifest   Json?
   durationMinutes   Int
   driverContact     String?
   notes             String?

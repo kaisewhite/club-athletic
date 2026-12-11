@@ -187,14 +187,24 @@ describe("database-backed read-only detail pages", () => {
     expect(page.querySelector(".pricing-estimate-value")?.textContent).toBe("USD rate unavailable");
   });
   it("renders shuttle times and both pickup and drop-off locations", async () => {
-    findUniqueOrThrow.mockResolvedValue({ shuttles: [
-      { id: "out", direction: "INBOUND", pickupLocation: "Geneva Airport (GVA)", dropoffLocation: "269 Rte de l'Altiport and 181 Imp. des Fontaines", departWindowStart: new Date("2027-01-30T09:30:00Z"), departWindowEnd: new Date("2027-01-30T10:00:00Z"), notes: "Ignored page note", driverContact: "+41 123" },
+    findUniqueOrThrow.mockResolvedValue({ shuttleFareUsdCents: 12500, shuttles: [
+      { id: "out", direction: "INBOUND", pickupLocation: "Geneva Airport (GVA)", dropoffLocation: "269 Rte de l'Altiport and 181 Imp. des Fontaines", departWindowStart: new Date("2027-01-30T09:30:00Z"), departWindowEnd: new Date("2027-01-30T10:00:00Z"), notes: "Ignored page note", driverContact: "+41 123", seats: 49,
+        dropoffManifest: {
+          "269 Rte de l'Altiport": { chalet: "Chalet Falcon", passengers: 19 },
+          "181 Imp. des Fontaines": { chalet: "Chalet Chouette", passengers: 14 },
+        } },
       { id: "back", direction: "OUTBOUND", pickupLocation: "269 Rte de l'Altiport, then 181 Imp. des Fontaines", dropoffLocation: "Geneva Airport (GVA)", departWindowStart: new Date("2027-02-06T03:15:00Z"), departWindowEnd: new Date("2027-02-06T03:30:00Z"), notes: "Ignored refund note", driverContact: null },
     ] });
     const page = renderPage(Shuttle, await shuttleLoader());
     for (const text of ["10:30–11:00", "04:15–04:30", "Saturday 30 Jan", "Saturday 6 Feb", "Geneva Airport (GVA)", "269 Rte de l'Altiport", "181 Imp. des Fontaines"]) expect(page.textContent).toContain(text);
     expect(page.querySelectorAll(".shuttle-location-group")).toHaveLength(4);
     expect(page.querySelectorAll(".shuttle-stop")).toHaveLength(6);
+    const dropoffs = [...page.querySelectorAll(".shuttle-outbound .shuttle-location-group:last-child .shuttle-stop")];
+    expect(dropoffs.map((stop) => stop.querySelector(".shuttle-stop-chalet")?.textContent)).toEqual(["Chalet Falcon", "Chalet Chouette"]);
+    expect(dropoffs.map((stop) => stop.querySelector(".shuttle-stop-passengers")?.textContent)).toEqual(["19 passengers", "14 passengers"]);
+    expect([...page.querySelectorAll(".shuttle-capacity dd")].map((count) => count.textContent)).toEqual(["49", "33", "16"]);
+    expect(page.querySelectorAll(".shuttle-capacity")).toHaveLength(1);
+    expect(page.querySelector(".shuttle-fare")?.textContent).toBe("$125 USD per person");
     expect(page.querySelectorAll(".shuttle-explainer-list li")).toHaveLength(4);
     for (const text of ["outside baggage claim", "The shuttle leaves GVA", "stops at 269 Rte de l'Altiport first", "be ready at 269 Rte de l'Altiport"]) expect(page.textContent).toContain(text);
     expect(page.textContent).not.toContain("Ignored page note");

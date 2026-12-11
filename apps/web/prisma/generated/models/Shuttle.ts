@@ -73,6 +73,7 @@ export type ShuttleCountAggregateOutputType = {
   departWindowEnd: number
   pickupLocation: number
   dropoffLocation: number
+  dropoffManifest: number
   durationMinutes: number
   driverContact: number
   notes: number
@@ -127,6 +128,7 @@ export type ShuttleCountAggregateInputType = {
   departWindowEnd?: true
   pickupLocation?: true
   dropoffLocation?: true
+  dropoffManifest?: true
   durationMinutes?: true
   driverContact?: true
   notes?: true
@@ -228,6 +230,7 @@ export type ShuttleGroupByOutputType = {
   departWindowEnd: Date
   pickupLocation: string
   dropoffLocation: string
+  dropoffManifest: runtime.JsonValue | null
   durationMinutes: number
   driverContact: string | null
   notes: string | null
@@ -265,6 +268,7 @@ export type ShuttleWhereInput = {
   departWindowEnd?: Prisma.DateTimeFilter<"Shuttle"> | Date | string
   pickupLocation?: Prisma.StringFilter<"Shuttle"> | string
   dropoffLocation?: Prisma.StringFilter<"Shuttle"> | string
+  dropoffManifest?: Prisma.JsonNullableFilter<"Shuttle">
   durationMinutes?: Prisma.IntFilter<"Shuttle"> | number
   driverContact?: Prisma.StringNullableFilter<"Shuttle"> | string | null
   notes?: Prisma.StringNullableFilter<"Shuttle"> | string | null
@@ -280,6 +284,7 @@ export type ShuttleOrderByWithRelationInput = {
   departWindowEnd?: Prisma.SortOrder
   pickupLocation?: Prisma.SortOrder
   dropoffLocation?: Prisma.SortOrder
+  dropoffManifest?: Prisma.SortOrderInput | Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   driverContact?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -299,6 +304,7 @@ export type ShuttleWhereUniqueInput = Prisma.AtLeast<{
   departWindowEnd?: Prisma.DateTimeFilter<"Shuttle"> | Date | string
   pickupLocation?: Prisma.StringFilter<"Shuttle"> | string
   dropoffLocation?: Prisma.StringFilter<"Shuttle"> | string
+  dropoffManifest?: Prisma.JsonNullableFilter<"Shuttle">
   durationMinutes?: Prisma.IntFilter<"Shuttle"> | number
   driverContact?: Prisma.StringNullableFilter<"Shuttle"> | string | null
   notes?: Prisma.StringNullableFilter<"Shuttle"> | string | null
@@ -314,6 +320,7 @@ export type ShuttleOrderByWithAggregationInput = {
   departWindowEnd?: Prisma.SortOrder
   pickupLocation?: Prisma.SortOrder
   dropoffLocation?: Prisma.SortOrder
+  dropoffManifest?: Prisma.SortOrderInput | Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   driverContact?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -336,6 +343,7 @@ export type ShuttleScalarWhereWithAggregatesInput = {
   departWindowEnd?: Prisma.DateTimeWithAggregatesFilter<"Shuttle"> | Date | string
   pickupLocation?: Prisma.StringWithAggregatesFilter<"Shuttle"> | string
   dropoffLocation?: Prisma.StringWithAggregatesFilter<"Shuttle"> | string
+  dropoffManifest?: Prisma.JsonNullableWithAggregatesFilter<"Shuttle">
   durationMinutes?: Prisma.IntWithAggregatesFilter<"Shuttle"> | number
   driverContact?: Prisma.StringNullableWithAggregatesFilter<"Shuttle"> | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"Shuttle"> | string | null
@@ -349,6 +357,7 @@ export type ShuttleCreateInput = {
   departWindowEnd: Date | string
   pickupLocation: string
   dropoffLocation: string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes: number
   driverContact?: string | null
   notes?: string | null
@@ -364,6 +373,7 @@ export type ShuttleUncheckedCreateInput = {
   departWindowEnd: Date | string
   pickupLocation: string
   dropoffLocation: string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes: number
   driverContact?: string | null
   notes?: string | null
@@ -377,6 +387,7 @@ export type ShuttleUpdateInput = {
   departWindowEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pickupLocation?: Prisma.StringFieldUpdateOperationsInput | string
   dropoffLocation?: Prisma.StringFieldUpdateOperationsInput | string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   driverContact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -392,6 +403,7 @@ export type ShuttleUncheckedUpdateInput = {
   departWindowEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pickupLocation?: Prisma.StringFieldUpdateOperationsInput | string
   dropoffLocation?: Prisma.StringFieldUpdateOperationsInput | string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   driverContact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -406,6 +418,7 @@ export type ShuttleCreateManyInput = {
   departWindowEnd: Date | string
   pickupLocation: string
   dropoffLocation: string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes: number
   driverContact?: string | null
   notes?: string | null
@@ -419,6 +432,7 @@ export type ShuttleUpdateManyMutationInput = {
   departWindowEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pickupLocation?: Prisma.StringFieldUpdateOperationsInput | string
   dropoffLocation?: Prisma.StringFieldUpdateOperationsInput | string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   driverContact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -433,6 +447,7 @@ export type ShuttleUncheckedUpdateManyInput = {
   departWindowEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pickupLocation?: Prisma.StringFieldUpdateOperationsInput | string
   dropoffLocation?: Prisma.StringFieldUpdateOperationsInput | string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   driverContact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -462,6 +477,7 @@ export type ShuttleCountOrderByAggregateInput = {
   departWindowEnd?: Prisma.SortOrder
   pickupLocation?: Prisma.SortOrder
   dropoffLocation?: Prisma.SortOrder
+  dropoffManifest?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
   driverContact?: Prisma.SortOrder
   notes?: Prisma.SortOrder
@@ -555,6 +571,7 @@ export type ShuttleCreateWithoutTripInput = {
   departWindowEnd: Date | string
   pickupLocation: string
   dropoffLocation: string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes: number
   driverContact?: string | null
   notes?: string | null
@@ -568,6 +585,7 @@ export type ShuttleUncheckedCreateWithoutTripInput = {
   departWindowEnd: Date | string
   pickupLocation: string
   dropoffLocation: string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes: number
   driverContact?: string | null
   notes?: string | null
@@ -611,6 +629,7 @@ export type ShuttleScalarWhereInput = {
   departWindowEnd?: Prisma.DateTimeFilter<"Shuttle"> | Date | string
   pickupLocation?: Prisma.StringFilter<"Shuttle"> | string
   dropoffLocation?: Prisma.StringFilter<"Shuttle"> | string
+  dropoffManifest?: Prisma.JsonNullableFilter<"Shuttle">
   durationMinutes?: Prisma.IntFilter<"Shuttle"> | number
   driverContact?: Prisma.StringNullableFilter<"Shuttle"> | string | null
   notes?: Prisma.StringNullableFilter<"Shuttle"> | string | null
@@ -624,6 +643,7 @@ export type ShuttleCreateManyTripInput = {
   departWindowEnd: Date | string
   pickupLocation: string
   dropoffLocation: string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes: number
   driverContact?: string | null
   notes?: string | null
@@ -637,6 +657,7 @@ export type ShuttleUpdateWithoutTripInput = {
   departWindowEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pickupLocation?: Prisma.StringFieldUpdateOperationsInput | string
   dropoffLocation?: Prisma.StringFieldUpdateOperationsInput | string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   driverContact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -650,6 +671,7 @@ export type ShuttleUncheckedUpdateWithoutTripInput = {
   departWindowEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pickupLocation?: Prisma.StringFieldUpdateOperationsInput | string
   dropoffLocation?: Prisma.StringFieldUpdateOperationsInput | string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   driverContact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -663,6 +685,7 @@ export type ShuttleUncheckedUpdateManyWithoutTripInput = {
   departWindowEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pickupLocation?: Prisma.StringFieldUpdateOperationsInput | string
   dropoffLocation?: Prisma.StringFieldUpdateOperationsInput | string
+  dropoffManifest?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   driverContact?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -679,6 +702,7 @@ export type ShuttleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   departWindowEnd?: boolean
   pickupLocation?: boolean
   dropoffLocation?: boolean
+  dropoffManifest?: boolean
   durationMinutes?: boolean
   driverContact?: boolean
   notes?: boolean
@@ -694,6 +718,7 @@ export type ShuttleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   departWindowEnd?: boolean
   pickupLocation?: boolean
   dropoffLocation?: boolean
+  dropoffManifest?: boolean
   durationMinutes?: boolean
   driverContact?: boolean
   notes?: boolean
@@ -709,6 +734,7 @@ export type ShuttleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   departWindowEnd?: boolean
   pickupLocation?: boolean
   dropoffLocation?: boolean
+  dropoffManifest?: boolean
   durationMinutes?: boolean
   driverContact?: boolean
   notes?: boolean
@@ -724,12 +750,13 @@ export type ShuttleSelectScalar = {
   departWindowEnd?: boolean
   pickupLocation?: boolean
   dropoffLocation?: boolean
+  dropoffManifest?: boolean
   durationMinutes?: boolean
   driverContact?: boolean
   notes?: boolean
 }
 
-export type ShuttleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tripId" | "direction" | "seats" | "departWindowStart" | "departWindowEnd" | "pickupLocation" | "dropoffLocation" | "durationMinutes" | "driverContact" | "notes", ExtArgs["result"]["shuttle"]>
+export type ShuttleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tripId" | "direction" | "seats" | "departWindowStart" | "departWindowEnd" | "pickupLocation" | "dropoffLocation" | "dropoffManifest" | "durationMinutes" | "driverContact" | "notes", ExtArgs["result"]["shuttle"]>
 export type ShuttleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   trip?: boolean | Prisma.TripDefaultArgs<ExtArgs>
 }
@@ -754,6 +781,7 @@ export type $ShuttlePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     departWindowEnd: Date
     pickupLocation: string
     dropoffLocation: string
+    dropoffManifest: runtime.JsonValue | null
     durationMinutes: number
     driverContact: string | null
     notes: string | null
@@ -1189,6 +1217,7 @@ export interface ShuttleFieldRefs {
   readonly departWindowEnd: Prisma.FieldRef<"Shuttle", 'DateTime'>
   readonly pickupLocation: Prisma.FieldRef<"Shuttle", 'String'>
   readonly dropoffLocation: Prisma.FieldRef<"Shuttle", 'String'>
+  readonly dropoffManifest: Prisma.FieldRef<"Shuttle", 'Json'>
   readonly durationMinutes: Prisma.FieldRef<"Shuttle", 'Int'>
   readonly driverContact: Prisma.FieldRef<"Shuttle", 'String'>
   readonly notes: Prisma.FieldRef<"Shuttle", 'String'>

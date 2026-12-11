@@ -2031,6 +2031,7 @@ export const TripScalarFieldEnum = {
   chefBreakfastCount: 'chefBreakfastCount',
   chefDinnerCount: 'chefDinnerCount',
   pricing: 'pricing',
+  shuttleFareUsdCents: 'shuttleFareUsdCents',
   flightArrivalCutoff: 'flightArrivalCutoff',
   flightArrivalTarget: 'flightArrivalTarget',
   flightReturnCutoff: 'flightReturnCutoff',
@@ -2168,6 +2169,7 @@ export const ShuttleScalarFieldEnum = {
   departWindowEnd: 'departWindowEnd',
   pickupLocation: 'pickupLocation',
   dropoffLocation: 'dropoffLocation',
+  dropoffManifest: 'dropoffManifest',
   durationMinutes: 'durationMinutes',
   driverContact: 'driverContact',
   notes: 'notes'
