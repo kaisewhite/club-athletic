@@ -25,7 +25,6 @@
 .admin-folie-group h3 span { color: var(--text-dim); font: 400 12px/1.3 var(--font-sans); }
 .admin-folie-group ul { display: grid; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--text-muted); font-size: 14px; }
 .admin-folie-group > .admin-missing { margin-top: 12px; }
-.admin-refunds ul { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 12px 0 0; padding: 0; list-style: none; color: var(--text-muted); font-size: 14px; }
 
 .admin-flight-legs { display: grid; gap: 12px; }
 .admin-flight { display: grid; gap: 4px; }
@@ -54,4 +53,20 @@
   .admin-mobile-fields .admin-flight-route { font-size: 14px; }
   .admin-mobile-fields .admin-flight-times { font-size: 13px; }
   .admin-mobile-fields .admin-task-list { padding-left: 16px; }
+}
+
+.refund-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.refund-table :is(th, td) { border-bottom: 1px solid var(--border-subtle); text-align: right; padding: 10px 6px; }
+.refund-table th:first-child { text-align: left; overflow-wrap: anywhere; }
+.refund-table tbody th { font-weight: 500; }
+.refund-table thead { color: var(--text-muted); font-size: 12px; }
+.refund-table tbody td:last-child { font-weight: 600; color: var(--brand-dim); }
+.refund-table small { display: block; color: var(--text-muted); }
+.refund-table input { width: 18px; height: 18px; vertical-align: middle; cursor: pointer; }
+.refund-table tfoot { font-weight: 700; }
+.admin-refunds .admin-missing { margin: 10px 0; }
+@media (max-width: 600px) {
+  .refund-table { font-size: 13px; }
+  .refund-table :is(th, td) { padding: 9px 3px; }
+  .refund-table .refund-target { display: none; }
 }

@@ -28,7 +28,7 @@ test("guest records wrap without horizontal scrolling at desktop widths", async 
     }));
     expect(pageOverflow.amount, `document overflow at ${width}px`).toBe(0);
     expect(pageOverflow.badElements, `overflowing admin elements at ${width}px`).toEqual([]);
-    await expect(page.locator(".admin-page table")).toHaveCount(0);
+    await expect(page.locator(".admin-guest-cards table")).toHaveCount(0);
     const cards = page.locator(".admin-guest-card");
     expect(await cards.count()).toBeGreaterThan(0);
     for (const card of await cards.all()) {

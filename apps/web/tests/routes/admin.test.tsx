@@ -42,12 +42,12 @@ describe("/admin", () => {
 
   it("shows em dashes for empty cells and hides a duplicate full name", async () => {
     getAdminGuests.mockResolvedValue([{ ...guest, displayName: "Jacqueline Herrera", venmoHandle: null, phone: null, instagramUrl: null, dietaryNotes: null, favoriteCocktails: null, tasks: [], flights: [] }]);
-    const { text } = render(await loader());
+    const { html, text } = render(await loader());
     expect(text).toContain("—");
     expect(text).not.toContain("Not provided: Venmo");
     expect(text).not.toContain("Email");
     expect(text).toContain("No flights yet");
-    expect(text.match(/Jacqueline Herrera/g)).toHaveLength(1);
+    expect(html.split('class="admin-guest-cards"')[1].match(/Jacqueline Herrera/g)).toHaveLength(1);
   });
 
   it("shows everything each guest filled out", async () => {
@@ -67,20 +67,21 @@ describe("/admin", () => {
 
   it("renders each guest as a block with the nine fields in order", async () => {
     const { html } = render(await loader());
-    expect(html).not.toMatch(/<table(?:\s|>)/);
+    expect(html.split('class="admin-guest-cards"')[1]).not.toContain("<table");
     expect(html).toContain('<ul class="admin-guest-cards" aria-label="Guest details">');
     expect(html).toContain('<li class="admin-guest-card"><article aria-labelledby="admin-guest-g1">');
     const labels = ["Status", "Room / spot", "Venmo", "Phone", "Instagram", "Dietary", "Cocktails", "Tasks", "Flights"];
     expect(html).toMatch(new RegExp(labels.map((label) => `<dt>${label}</dt>`).join(".*")));
   });
 
-  it("tracks the seven refund follow-ups on the admin page", async () => {
-    const { text } = render(await loader());
-    expect(text).toContain("Refunds to track");
-    expect(text).toContain("People identified for refund follow-up · 7 guests");
-    for (const name of ["Augustus", "Pete", "Amelia", "Kristy Khoury", "Valeria", "Ted", "Elijah"]) {
-      expect(text).toContain(name);
-    }
-    expect(text).not.toMatch(/refund.*13 people|13 people.*refund/i);
+  it("replaces the follow-up list with one refund per confirmed guest", async () => {
+    getAdminGuests.mockResolvedValue([guest, { ...guest, id: "g2", displayName: "Olajuwon Jones" },
+      { ...guest, id: "g3", status: "PENDING" }]);
+    const { html, text } = render(await loader());
+    expect(html).toContain('aria-label="Shuttle refunds"');
+    expect(text).toContain("Olajuwon Jones (Elijah)");
+    expect(text).toContain("2 guests · New shuttle fare $110.00 each · Estimated refunds $103.05");
+    expect(text).toContain("$91.84");
+    expect(text).toContain("$11.21");
   });
 });
