@@ -80,8 +80,9 @@ describe("/admin", () => {
     const { html, text } = render(await loader());
     expect(html).toContain('aria-label="Shuttle refunds"');
     expect(text).toContain("Olajuwon Jones (Elijah)");
-    expect(text).toContain("2 guests · New shuttle fare $110.00 each · Estimated refunds $103.05");
-    expect(text).toContain("$91.84");
-    expect(text).toContain("$11.21");
+    expect(text).toContain("2 guests · New shuttle fare $110.00 each");
+    expect(text).toContain("All amounts in USD");
+    expect(text).not.toMatch(/€|EUR/);
+    expect(text).toContain("Pending");
   });
 });

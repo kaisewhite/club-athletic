@@ -316,7 +316,7 @@ export async function getAdminGuests(tripKey = DEFAULT_TRIP_KEY) {
           select: {
             id: true, firstName: true, lastName: true, displayName: true, status: true,
             instagramUrl: true, phone: true, venmoHandle: true, dietaryNotes: true, favoriteCocktails: true,
-            spot: { select: { index: true, room: { select: { name: true } } } },
+            spot: { select: { index: true, room: { select: { name: true, pricePerPerson: true } } } },
             preferredRoom: { select: { name: true } },
             tasks: { orderBy: { type: "asc" }, select: { id: true, type: true, done: true, completedAt: true, notes: true } },
             flights: {
@@ -329,6 +329,10 @@ export async function getAdminGuests(tripKey = DEFAULT_TRIP_KEY) {
     });
     return guests.map((guest) => ({
       ...guest,
+      spot: guest.spot && {
+        index: guest.spot.index,
+        room: { name: guest.spot.room.name, rate: guest.spot.room.pricePerPerson == null ? null : Number(guest.spot.room.pricePerPerson) },
+      },
       flights: guest.flights.map((flight) => ({
         ...flight,
         departureLocal: airportLocalTime(flight.scheduledDeparture, flight.origin),

@@ -68,6 +68,19 @@ try {
     const runtimeModule = (await devServer.ssrLoadModule("./server/app.ts")) as typeof import("./server/app");
     stopChatRuntime = runtimeModule.stopChatRuntime;
     await runtimeModule.startChatRuntime();
+    // Personal ledger stays outside the repository and the shared app.
+    app.get("/__local/meribel-refunds", async (req, res) => {
+      res.set("Cache-Control", "no-store");
+      if (!["::1", "127.0.0.1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress ?? "") ||
+          req.headers.host !== `localhost:${webPort}` || req.get("Sec-Fetch-Site") !== "same-origin") {
+        res.sendStatus(403);
+        return;
+      }
+      const { homedir } = await import("node:os");
+      const file = Bun.file(resolve(homedir(), ".local/share/club-athletic/meribel-2027.json"));
+      if (!(await file.exists())) { res.json({}); return; }
+      res.json(await file.json());
+    });
     app.use(devServer.middlewares);
     app.use(async (request, response, next) => {
       try {

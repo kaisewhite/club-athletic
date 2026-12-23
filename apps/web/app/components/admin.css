@@ -63,10 +63,38 @@
 .refund-table tbody td:last-child { font-weight: 600; color: var(--brand-dim); }
 .refund-table small { display: block; color: var(--text-muted); }
 .refund-table input { width: 18px; height: 18px; vertical-align: middle; cursor: pointer; }
-.refund-table tfoot { font-weight: 700; }
+.refund-table summary { cursor: pointer; }
+.refund-table summary:hover { text-decoration: underline; }
+.refund-table .receipt { font-weight: 400; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+.refund-table .receipt p { margin: 8px 0; }
+.refund-table td { white-space: nowrap; }
 .admin-refunds .admin-missing { margin: 10px 0; }
-@media (max-width: 600px) {
+@media (max-width: 1100px) {
+  .refund-table .receipt-col { display: none; }
   .refund-table { font-size: 13px; }
   .refund-table :is(th, td) { padding: 9px 3px; }
-  .refund-table .refund-target { display: none; }
 }
+@media (max-width: 760px) {
+  .refund-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .refund-table tbody { display: block; }
+  .refund-table tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--border-subtle); }
+  .refund-table tbody th { grid-column: 1 / -1; font-size: 15px; }
+  .refund-table tbody :is(th,td) { border: 0; text-align: left; }
+  .refund-table td::before { display: block; font-size: 11px; color: var(--text-muted); }
+  .refund-table td:nth-child(4)::before { content: "Net paid"; }
+  .refund-table td:nth-child(5)::before { content: "Shuttle"; }
+  .refund-table td:nth-child(6)::before { content: "Est. refund"; }
+  .refund-table td:nth-child(7)::before { content: "Staff"; }
+  .refund-table td:nth-child(8)::before { content: "Venmo"; }
+  .refund-table td:nth-child(9)::before { content: "Settled"; }
+}
+.refund-groups { display: flex; flex-wrap: wrap; gap: 14px 32px; margin: 16px 0; }
+.refund-groups label { font-size: 14px; font-weight: 600; }
+.refund-groups small { display: block; margin-top: 6px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.refund-groups input, .refund-table select { background: transparent; border: 1px solid var(--text-dim); border-radius: 5px; padding: 6px; font-size: 16px; color: inherit; }
+.refund-groups input { width: 76px; }
+.refund-table select { max-width: 100%; }
+
+.staff-split { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; }
+.settlement-summary { padding: 12px 0; border-block: 1px solid var(--border-subtle); font-variant-numeric: tabular-nums; }
+.venmo-balance strong { display: block; }
